@@ -61,9 +61,10 @@ public sealed class TenantWarehouseEndpoint(ITenantContext tenant, TimeProvider 
     private TenantContext ValidatedTenant => tenant as TenantContext
         ?? throw new ValidationError("NotLoggedIn", null, "A valid bearer token is required.");
 
-    private Task EnsureTenantAccessAsync(IUnitOfWork unitOfWork, CancellationToken cancellationToken)
+    private async Task EnsureTenantAccessAsync(IUnitOfWork unitOfWork, CancellationToken cancellationToken)
     {
         unitOfWork.Connection.SetCommandTimeout(WarehouseEndpoint.QueryTimeoutSeconds);
-        return ApiTransactionGuard.EnsureAsync(unitOfWork, User, clock, cancellationToken, ValidatedTenant);
+        await ApiTransactionGuard.EnsureAsync(unitOfWork, User, clock, cancellationToken, ValidatedTenant);
+        await TenantPermissions.RequireAsync(unitOfWork.Connection, tenant, WarehousePermissionKeys.Read, cancellationToken);
     }
 }

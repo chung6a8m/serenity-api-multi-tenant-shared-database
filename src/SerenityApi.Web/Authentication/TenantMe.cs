@@ -14,23 +14,44 @@ internal static class TenantMe
         if (tenant is not TenantContext validated || !AccountRevision.TryRead(user, out var revision))
             return Results.Challenge(authenticationSchemes: [ApiBearerAuthenticationHandler.SchemeName]);
 
-        var memberships = await SecurityAuthorityUnavailableException.ReadAsync(
-            () => authority.ReadProfileAsync(tenant.UserId, revision, cancellationToken));
+        var (memberships, permissions) = await SecurityAuthorityUnavailableException.ReadAsync(
+            () => authority.ReadProfileAsync(tenant.TenantId, tenant.UserId, revision, cancellationToken));
         var active = memberships.SingleOrDefault(membership => membership.TenantId == tenant.TenantId);
         if (active is null || active.Version != validated.AuthorityVersion)
             return Results.Challenge(authenticationSchemes: [ApiBearerAuthenticationHandler.SchemeName]);
 
-        string[] operations = ["Me.Get", "TenantContext.Get", "Warehouse.List", "Warehouse.Lookup", "Warehouse.Retrieve"];
-        if (configuration.GetValue<bool>(TenantWarehouseCutover.Setting))
-            operations = [.. operations, "Warehouse.Create", "Warehouse.Update", "Warehouse.Delete"];
+        var operations = OperationsFor(permissions, configuration.GetValue<bool>(TenantWarehouseCutover.Setting));
 
         return Results.Json(new Profile(subject!, active.DisplayName, active.TenantId, active.TenantRevision,
-            active.MembershipRevision, memberships.Select(membership => new TenantOption(membership.TenantId, membership.Name)).ToArray(),
-            [], operations), JSON.Defaults.Strict);
+            active.MembershipRevision, active.PermissionRevision, memberships.Select(membership => new TenantOption(membership.TenantId, membership.Name)).ToArray(),
+            permissions, operations), JSON.Defaults.Strict);
+    }
+
+    private static string[] OperationsFor(string[] permissions, bool warehouseCutoverEnabled)
+    {
+        var operations = new List<string> { "Me.Get", "TenantContext.Get" };
+        if (permissions.Contains(WarehousePermissionKeys.Read, StringComparer.Ordinal))
+        {
+            operations.AddRange(["Warehouse.List", "Warehouse.Lookup", "Warehouse.Retrieve"]);
+            if (warehouseCutoverEnabled)
+            {
+                if (permissions.Contains(WarehousePermissionKeys.Create, StringComparer.Ordinal))
+                    operations.Add("Warehouse.Create");
+                if (permissions.Contains(WarehousePermissionKeys.Update, StringComparer.Ordinal))
+                    operations.Add("Warehouse.Update");
+                if (permissions.Contains(WarehousePermissionKeys.Delete, StringComparer.Ordinal))
+                    operations.Add("Warehouse.Delete");
+            }
+        }
+        if (permissions.Contains(TenantPermissions.Admin, StringComparer.Ordinal))
+            operations.AddRange(["Administration.Role.List", "Administration.Role.Create", "Administration.Role.SetPermissions",
+                "Administration.Membership.List", "Administration.Membership.SetRoles", "Administration.Membership.SetPermissions",
+                "Administration.Membership.SetActive"]);
+        return [.. operations];
     }
 
     private sealed record Profile(string Subject, string DisplayName, Guid ActiveTenantId, long TenantRevision,
-        long MembershipRevision, TenantOption[] Tenants, string[] Permissions, string[] Operations);
+        long MembershipRevision, long PermissionRevision, TenantOption[] Tenants, string[] Permissions, string[] Operations);
 
     private sealed record TenantOption(Guid TenantId, string Name);
 }

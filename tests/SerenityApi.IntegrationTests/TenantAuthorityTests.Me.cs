@@ -62,7 +62,7 @@ public sealed partial class TenantAuthorityTests
         Assert.All(tenants, tenant => Assert.Equal(new[] { "Name", "TenantId" },
             tenant.EnumerateObject().Select(property => property.Name).Order(StringComparer.Ordinal)));
         Assert.Empty(body.GetProperty("Permissions").EnumerateArray());
-        Assert.Equal(new[] { "Me.Get", "TenantContext.Get", "Warehouse.List", "Warehouse.Lookup", "Warehouse.Retrieve" },
+        Assert.Equal(new[] { "Me.Get", "TenantContext.Get" },
             body.GetProperty("Operations").EnumerateArray().Select(operation => operation.GetString()));
         RecordReceipt("tenant-profile", "http", new { response.StatusCode, NoStore = response.Headers.CacheControl?.NoStore, Body = body });
     }

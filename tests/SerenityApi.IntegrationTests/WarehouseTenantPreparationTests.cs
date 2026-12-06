@@ -238,7 +238,7 @@ public sealed class WarehouseTenantPreparationTests
             await original.OpenAsync(Cancellation);
             Assert.Equal(0, await Scalar(original,
                 "SELECT COLUMNPROPERTY(OBJECT_ID(N'dbo.Warehouses'), N'TenantId', 'AllowsNull');"));
-        }, restoredVersion: 20261206140000L, restoredTenantColumn: true);
+        }, restoredVersion: 20261206160000L, restoredTenantColumn: true);
     }
 
     private static async Task RehearseRestoreAsync(ApiFixture fixture, SqlConnection source,

@@ -23,20 +23,31 @@ public sealed class TenantAuthority(AuthDbContext database)
             """, new { tenantId, userId }, transaction,
             cancellationToken: cancellationToken)).SingleOrDefault();
 
-    internal async Task<ProfileMembership[]> ReadProfileAsync(int userId, long accountRevision, CancellationToken cancellationToken) =>
+    internal async Task<(ProfileMembership[] Memberships, string[] Permissions)> ReadProfileAsync(Guid tenantId,
+        int userId, long accountRevision, CancellationToken cancellationToken)
+    {
+        await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
+        var memberships = await ReadProfileMembershipsAsync(userId, accountRevision, cancellationToken);
+        var permissions = await TenantPermissions.ReadAsync(database.Database.GetDbConnection(),
+            tenantId, userId, cancellationToken, transaction.GetDbTransaction());
+        await transaction.CommitAsync(cancellationToken);
+        return (memberships, permissions);
+    }
+
+    private async Task<ProfileMembership[]> ReadProfileMembershipsAsync(int userId, long accountRevision, CancellationToken cancellationToken) =>
         (await SqlMapper.QueryAsync<ProfileMembership>(database.Database.GetDbConnection(), """
             SELECT t.TenantId, t.Name, u.DisplayName, t.SecurityRevision AS TenantRevision,
-                m.SecurityRevision AS MembershipRevision, m.MembershipStamp
+                m.SecurityRevision AS MembershipRevision, m.MembershipStamp, t.PermissionRevision
             FROM dbo.TenantMemberships AS m WITH (HOLDLOCK)
             INNER JOIN dbo.Tenants AS t WITH (HOLDLOCK) ON t.TenantId = m.TenantId
             INNER JOIN dbo.Users AS u WITH (HOLDLOCK) ON u.UserId = m.UserId
             WHERE m.UserId = @userId AND m.IsActive = 1 AND t.IsActive = 1
                 AND u.IsActive = 1 AND u.SecurityRevision = @accountRevision
             ORDER BY t.Name, t.TenantId;
-            """, new { userId, accountRevision }, cancellationToken: cancellationToken)).ToArray();
+            """, new { userId, accountRevision }, database.Database.CurrentTransaction?.GetDbTransaction(), cancellationToken: cancellationToken)).ToArray();
 
     internal sealed record ProfileMembership(Guid TenantId, string Name, string DisplayName,
-        long TenantRevision, long MembershipRevision, Guid MembershipStamp)
+        long TenantRevision, long MembershipRevision, Guid MembershipStamp, long PermissionRevision)
     {
         internal string Version => FormatVersion(TenantRevision, MembershipRevision, MembershipStamp);
     }

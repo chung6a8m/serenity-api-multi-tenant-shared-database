@@ -1,0 +1,164 @@
+[
+  {
+    "Scenario": "tenant-permission",
+    "Kind": "http",
+    "Observed": {
+      "Granted": true,
+      "Status": 200,
+      "Body": {
+        "Subject": "28",
+        "DisplayName": "sapi-tenant-both-7e3ec076122741968998646b0f066559",
+        "ActiveTenantId": "37a4bede-446f-4f67-8667-39f4916a0bbb",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "PermissionRevision": 3,
+        "Tenants": [
+          {
+            "TenantId": "37a4bede-446f-4f67-8667-39f4916a0bbb",
+            "Name": "Tenant A"
+          },
+          {
+            "TenantId": "c64cea68-6976-4a88-ae44-e27743c87a10",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [
+          "Warehouse:Read"
+        ],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get",
+          "Warehouse.List",
+          "Warehouse.Lookup",
+          "Warehouse.Retrieve"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-permission",
+    "Kind": "http",
+    "Observed": {
+      "Granted": false,
+      "Status": 403,
+      "Body": {
+        "Subject": "28",
+        "DisplayName": "sapi-tenant-both-7e3ec076122741968998646b0f066559",
+        "ActiveTenantId": "c64cea68-6976-4a88-ae44-e27743c87a10",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "PermissionRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "37a4bede-446f-4f67-8667-39f4916a0bbb",
+            "Name": "Tenant A"
+          },
+          {
+            "TenantId": "c64cea68-6976-4a88-ae44-e27743c87a10",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [
+          "Warehouse:Update"
+        ],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-permission",
+    "Kind": "http",
+    "Observed": {
+      "Granted": false,
+      "Status": 403,
+      "Body": {
+        "Subject": "28",
+        "DisplayName": "sapi-tenant-both-7e3ec076122741968998646b0f066559",
+        "ActiveTenantId": "37a4bede-446f-4f67-8667-39f4916a0bbb",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "PermissionRevision": 4,
+        "Tenants": [
+          {
+            "TenantId": "37a4bede-446f-4f67-8667-39f4916a0bbb",
+            "Name": "Tenant A"
+          },
+          {
+            "TenantId": "c64cea68-6976-4a88-ae44-e27743c87a10",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-permission",
+    "Kind": "http",
+    "Observed": {
+      "Granted": false,
+      "Status": 403,
+      "Body": {
+        "Subject": "28",
+        "DisplayName": "sapi-tenant-both-7e3ec076122741968998646b0f066559",
+        "ActiveTenantId": "c64cea68-6976-4a88-ae44-e27743c87a10",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "PermissionRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "37a4bede-446f-4f67-8667-39f4916a0bbb",
+            "Name": "Tenant A"
+          },
+          {
+            "TenantId": "c64cea68-6976-4a88-ae44-e27743c87a10",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [
+          "Warehouse:Update"
+        ],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-permission",
+    "Kind": "http",
+    "Observed": {
+      "Granted": false,
+      "Status": 403,
+      "Body": {
+        "Subject": "28",
+        "DisplayName": "sapi-tenant-both-7e3ec076122741968998646b0f066559",
+        "ActiveTenantId": "c64cea68-6976-4a88-ae44-e27743c87a10",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "PermissionRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "c64cea68-6976-4a88-ae44-e27743c87a10",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [
+          "Warehouse:Update"
+        ],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  }
+]

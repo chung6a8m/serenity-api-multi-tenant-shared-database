@@ -31,6 +31,7 @@ public sealed partial class TenantAuthorityTests
         var tag = "WA" + Guid.NewGuid().ToString("N")[..10];
         await using var sql = new SqlConnection(fixture.ConnectionString);
         await sql.OpenAsync(Cancellation);
+        await SeedWarehousePermissions(sql, a, b, both.Id);
         await Sql(sql, """
             INSERT dbo.Warehouses (WarehouseId, TenantId, ReadOwnerUserId, Code, Name) VALUES
                 (@sharedA, @a, NULL, @tag + '1', @tag + ' Alpha'),

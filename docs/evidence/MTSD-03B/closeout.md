@@ -18,3 +18,5 @@ Set `SAPI_SQL_TEST_CONNECTION` tới SQL Server synthetic. Lượt restore expli
 | MT-DATA-03/04 | Create giả `TenantId` trả 400. Update/Delete guessed ID thuộc B trả 404. SQL giữ actor, tenant và version của B. Hai request Update cùng version ở A trả 200 và 409. Delete bằng version cũ trả 409. |
 
 Tenant Warehouse dùng Serenity handlers và SQL transaction guard chung. Lookup là đường đọc. Tenant role grants chưa được bổ sung ở source này. Với flag cutover, các quyền ghi chỉ dùng cho membership synthetic đang hiệu lực. Không có production cutover hoặc activation. CI chưa được dùng làm bằng chứng.
+
+Suite integration mặc định trên source MTSD-03B đạt 327 ca, 0 lỗi hoặc fail, 3 ca explicit chưa chạy trong suite mặc định. Lượt mục tiêu trên đã chạy riêng ca backup pre-cutover.

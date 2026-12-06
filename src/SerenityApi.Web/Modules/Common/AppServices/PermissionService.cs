@@ -1,7 +1,6 @@
 ﻿using System.Security.Claims;
 using SerenityApi.Administration;
 using SerenityApi.Authentication;
-using SerenityApi.Warehouse;
 
 namespace SerenityApi.AppServices;
 
@@ -11,7 +10,6 @@ public class PermissionService(ITwoLevelCache cache,
     IUserAccessor userAccessor,
     IRolePermissionService rolePermissions,
     IHttpContextAccessor httpContext,
-    IConfiguration configuration,
     IHttpContextItemsAccessor? httpContextItemsAccessor = null,
     IOptions<PermissionServiceOptions>? options = null) :
     BasePermissionService<UserPermissionRow, UserRoleRow>(cache, sqlConnections, typeSource,
@@ -19,15 +17,13 @@ public class PermissionService(ITwoLevelCache cache,
 {
     // the super admins come from the PermissionService:SuperAdmins setting, "admin" by default
     private readonly PermissionGeneration generation = new(sqlConnections, httpContextItemsAccessor);
-
-    private readonly bool warehouseCutoverEnabled = configuration.GetValue<bool>(TenantWarehouseCutover.Setting);
+    private readonly ISqlConnections tenantConnections = sqlConnections;
 
     bool IPermissionService.HasPermission(string permission)
     {
         var http = httpContext.HttpContext;
         if (http is not null && TenantProof.IsEndpoint(http))
-            return http.Features.Get<ITenantContext>() is not null && (permission == WarehousePermissionKeys.Read ||
-                warehouseCutoverEnabled && permission is WarehousePermissionKeys.Create or WarehousePermissionKeys.Update or WarehousePermissionKeys.Delete);
+            return http.Features.Get<ITenantContext>() is { } tenant && TenantPermissions.Has(tenantConnections, tenant, permission);
 
         return base.HasPermission(permission);
     }
