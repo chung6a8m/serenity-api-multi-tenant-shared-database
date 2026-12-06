@@ -21,7 +21,7 @@ internal static class TenantMe
 
         return Results.Json(new Profile(subject!, active.DisplayName, active.TenantId, active.TenantRevision,
             active.MembershipRevision, memberships.Select(membership => new TenantOption(membership.TenantId, membership.Name)).ToArray(),
-            [], ["Me.Get", "TenantContext.Get"]), JSON.Defaults.Strict);
+            [], ["Me.Get", "TenantContext.Get", "Warehouse.List", "Warehouse.Lookup", "Warehouse.Retrieve"]), JSON.Defaults.Strict);
     }
 
     private sealed record Profile(string Subject, string DisplayName, Guid ActiveTenantId, long TenantRevision,
