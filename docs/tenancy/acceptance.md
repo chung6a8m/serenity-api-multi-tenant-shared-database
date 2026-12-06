@@ -1,10 +1,10 @@
-# Acceptance matrix — Shared DB tenant isolation
+﻿# Acceptance matrix — Shared DB tenant isolation
 
-Quy ước: mọi ID bên dưới có trạng thái ban đầu **NOT_VERIFIED**, không phải PASS. Phải lưu commit SHA, môi trường SQL Server/test host, command, raw HTTP/SQL receipts, assertion, và giới hạn kết luận. Đối chứng cần Tenant A, Tenant B cùng physical SQL Server database; user A-only, B-only, A+B, tenant admin A và platform operator.
+Quy ước: mỗi ID bắt đầu ở **NOT_VERIFIED**. Phải lưu commit SHA, môi trường SQL Server/test host, command, raw HTTP/SQL receipts, assertion, và giới hạn kết luận. Đối chứng nội dung catalog cần Tenant A, Tenant B cùng physical SQL Server database và user A-only, B-only, A+B. Đối chứng quyền runtime cần thêm tenant admin A và platform operator.
 
 | ID | Thử nghiệm tối thiểu | Oracle bắt buộc |
 | --- | --- | --- |
-| MT-DB-01 | Fresh install hai tenant và thành viên khác nhau | Tenant IDs không trùng, unique/FK và membership đúng trên SQL thật. |
+| MT-DB-01 | Fresh install hai tenant và thành viên khác nhau (MTSD-01A) | Tenant IDs không trùng, unique/FK và membership đúng trên SQL thật. [Hồ sơ kiểm chứng](../evidence/MTSD-01A/closeout.md). |
 | MT-DB-02 | Mã Warehouse.Code giống nhau ở A/B; trùng Code trong cùng tenant | A/B được phép, cùng tenant bị unique từ chối. |
 | MT-DB-03 | Insert/Update child tham chiếu parent thuộc tenant khác | FK/composite authority reject, không ghi dữ liệu mồ côi. |
 | MT-DB-04 | Upgrade single-tenant → TenantId non-null, restore và rollback rehearsal | Không NULL/orphan, không tự gán tenant production thiếu xác nhận, checksum/data count khớp. |
@@ -29,4 +29,4 @@ Quy ước: mọi ID bên dưới có trạng thái ban đầu **NOT_VERIFIED**,
 
 **Blocker nghiêm trọng:** bất kỳ lộ B qua List, Retrieve, Lookup, Admin, Role Reference, refresh hoặc cache; schema thiếu ràng buộc tenant trên mutation path; quyền platform cấp ngầm; SQL false PASS; hoặc tiếp tục khi security authority không sẵn sàng; kích hoạt tenant thứ hai trước activation gate; hoặc áp `NOT NULL` trước khi write handlers tương thích. Khi blocker xuất hiện, giữ PR chưa merge và ghi evidence.
 
-**Chưa có acceptance nào PASS ở thời điểm khởi tạo repo này.**
+Các ID ngoài phạm vi hồ sơ MTSD-01A giữ trạng thái **NOT_VERIFIED**.

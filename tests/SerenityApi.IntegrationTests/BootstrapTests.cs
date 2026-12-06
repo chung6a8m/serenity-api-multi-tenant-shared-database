@@ -35,7 +35,8 @@ public class BootstrapTests(ApiFixture fixture) : IClassFixture<ApiFixture>
         Assert.Equal(new long[]
             {
                 20141103140000, 20141111113000, 20261105120000, 20261105130000, 20261204140000,
-                20261204143000, 20261204150000, 20261204160000, 20261205100000, 20261205190000, 20261205200000, 20261205210000
+                20261204143000, 20261204150000, 20261204160000, 20261205100000, 20261205190000,
+                20261205200000, 20261205210000, 20261206120000
             },
             SqlMapper.Query<long>(connection, "SELECT Version FROM VersionInfo ORDER BY Version"));
 

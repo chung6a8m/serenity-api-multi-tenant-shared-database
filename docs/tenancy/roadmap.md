@@ -1,11 +1,11 @@
-# Roadmap — MTSD-00..06
+﻿# Roadmap — MTSD-00..06
 
 Repo chính: [serenity-api-multi-tenant-shared-database](https://github.com/chung6a8m/serenity-api-multi-tenant-shared-database). Baseline pin: `288a1c714e9f9d206705ef6227654c017e6a33fd`. Quy tắc: mỗi increment một PR độc lập, xuất phát từ HEAD mới nhất của `main` sau khi increment trước được chấp nhận. Không auto-merge.
 
 | Increment | Mục tiêu và thay đổi chính | Gate / trạng thái |
 | --- | --- | --- |
 | **MTSD-00** | Import baseline API, auth, SDK, tests, CI; giữ provenance; phân biệt evidence nguồn/đích. | **SOURCE_IMPORTED**; so sánh độc lập: 410/412 source blobs không đổi trên PR HEAD `726d0728` (2 file nhận diện repo sửa, 6 tài liệu mới). CI baseline ở HEAD đó **PASS**: [run #47619418344](https://github.com/chung6a8m/serenity-api-multi-tenant-shared-database/actions/runs/47619418344), 308/309 SQL integration tests (1 explicit skip). CI final HEAD phải xác minh riêng; tenant isolation **NOT_VERIFIED**. |
-| **MTSD-01A** | Shared DB catalog: Organizations, Tenants, TenantMemberships; SQL keys, unique, audit, active/revision và migrations fresh-install. | Fresh SQL schema + 2 tenant fixtures; FK/unique/invalid memberships; real SQL PASS. |
+| **MTSD-01A** | Shared DB catalog: Organizations, Tenants, TenantMemberships; SQL keys, unique, audit, active/revision và migration fresh-install. | **LOCAL_VERIFIED** MT-DB-01 trên SQL Server thật: fresh schema, hai tenant synthetic, FK/unique/invalid memberships. [Hồ sơ kiểm chứng](../evidence/MTSD-01A/closeout.md). |
 | **MTSD-01B** | Inventory/rehearsal nâng cấp single-tenant; chuẩn bị cột TenantId tương thích, backfill Warehouse sau phê duyệt; thiết kế role/grant và tenant indexes. **Chưa ép TenantId NOT NULL hoặc kích hoạt tenant thứ hai** trước khi write handlers tương thích. | Backup/restore, checksum/count, orphan detection; Create/Update baseline vẫn chạy; không tự backfill production. |
 | **MTSD-02A** | `ITenantContext` fail-closed, tenant selection/issuance trong PKCE/OpenIddict, token `tenant_id`, authority checks, refresh binding. | 2-tenant HTTP/token matrix; tampered claim/header, revoked membership, restart. |
 | **MTSD-02B** | `/me`: danh sách tenant được phép, active tenant và capability theo tenant; platform/tenant auth policy phân biệt. | Cấm lộ membership/capability chéo tenant; client switching yêu cầu authorized flow mới. |
