@@ -1,0 +1,13 @@
+{
+  "SourceCommit": "0a1fb4b7c92f5730e05e214049eacc7c6cfb206c",
+  "SourceTree": "7059b12e1b2d42fabe8a769bcbf4f80f1588167b",
+  "Environment": "Windows x64 10.0.26300, SQL Server 2017 Developer 14.0.2150.2, .NET SDK 10.0.404, .NET runtime 10.0.15, Development TestServer",
+  "CapturedDate": "2026-12-06 Asia/Bangkok",
+  "TestClass": "SerenityApi.IntegrationTests.TenantAuthorityTests",
+  "Passed": 12,
+  "Failed": 0,
+  "Skipped": 0,
+  "ReceiptFile": "local-sql2017.json",
+  "ReceiptCount": 5,
+  "Sha256": "69c1e2bc6ebde58e4b1e6a2c93e1df5032d62911969687f3869f4690a4fa518f"
+}
