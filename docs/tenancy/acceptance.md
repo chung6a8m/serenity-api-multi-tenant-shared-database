@@ -34,3 +34,5 @@ MTSD-02B bổ sung đối chứng profile cho MT-AUTH-01/03/04 và phần capabi
 Các phần chưa có bằng chứng giữ trạng thái **NOT_VERIFIED**.
 
 MTSD-03A có bằng chứng cho MT-DATA-01/05 và phần Warehouse Lookup của MT-DATA-02. Role Reference, cache và các đường ghi được kiểm chứng ở increment riêng. [Hồ sơ kiểm chứng](../evidence/MTSD-03A/closeout.md).
+
+MTSD-03B có bằng chứng Development proof cho MT-DB-02/03/04/05 và MT-DATA-03/04. [Hồ sơ kiểm chứng](../evidence/MTSD-03B/closeout.md).

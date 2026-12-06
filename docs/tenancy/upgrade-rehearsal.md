@@ -70,3 +70,11 @@ GROUP BY RoleName HAVING COUNT_BIG(*) > 1;
 | MTSD-04A/04B | Map role/assignment theo manifest đã duyệt từng nguồn. Tách permission platform khỏi role hỗn hợp trước khi tạo tenant role. Giữ direct deny và parity evaluation trong một tenant. Đối chiếu grant/deny, chống role ID của tenant khác, revision/eviction và lookup/cache theo tenant trước khi phục vụ traffic. |
 
 01B chỉ triển khai phần mở rộng nullable của Warehouse. Quyền global hiện hữu, API/SDK baseline và hiện trạng activation tiếp tục theo luồng single-tenant.
+
+## Cutover Warehouse MTSD-03B
+
+Chạy trên database synthetic cách ly. Áp dụng `--migrate` trước để có schema chuẩn bị và auth. Dừng host, ingress và jobs, tạo backup `COPY_ONLY, CHECKSUM` rồi kiểm chứng bản restore. Đặt database rehearsal ở `RESTRICTED_USER`, duyệt mapping và chạy batch backfill phía trên. Cổng migration từ chối database còn mở `MULTI_USER` hoặc còn Warehouse chưa gán tenant.
+
+Chạy binary mới với `--migrate-tenant-warehouse --environment Development --Authentication:EnableProofClient=true --Authentication:EnableTenantProof=true --Warehouse:EnableTenantCutover=true`. Command chỉ chạy tagged migration Warehouse `20261206150000` của FluentMigrator và giữ auth migration owner hiện hữu. Sau khi xác nhận migration, trả database về `MULTI_USER` rồi khởi động cùng profile cutover. Readiness và các mutation v2 kiểm schema. `Warehouse` v1 vắng mặt trong profile cutover. Route tenant vẫn bị ẩn trong default và managed profiles.
+
+SQL áp `TenantId NOT NULL`, khóa tenant tới `Tenants`, khóa tham chiếu `(TenantId, WarehouseId)`, unique `(TenantId, Code)` và trigger giữ tenant trên update. Warehouse chưa có bảng con runtime. Composite FK được kiểm chứng bằng child table chỉ tạo trong database test. Khi rollback, giữ ingress đóng, restore backup pre-cutover vào database riêng, kiểm checksum, TenantId đúng mapping và schema nullable. Đối chiếu cách xử lý ghi phát sinh sau backup và invalidation session trước khi mở lại. [Hồ sơ kiểm chứng](../evidence/MTSD-03B/closeout.md).
