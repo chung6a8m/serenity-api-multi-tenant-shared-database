@@ -38,3 +38,5 @@ MTSD-03A có bằng chứng cho MT-DATA-01/05 và phần Warehouse Lookup của 
 MTSD-03B có bằng chứng Development proof cho MT-DB-02/03/04/05 và MT-DATA-03/04. [Hồ sơ kiểm chứng](../evidence/MTSD-03B/closeout.md).
 
 MTSD-04A có bằng chứng cho MT-ADMIN-01/02 và phần membership revocation của MT-AUTH-04. [Hồ sơ kiểm chứng](../evidence/MTSD-04A/closeout.md).
+
+MTSD-04B có bằng chứng cho Role Reference trong MT-DATA-02 và cho MT-ADMIN-03. [Hồ sơ kiểm chứng](../evidence/MTSD-04B/closeout.md).

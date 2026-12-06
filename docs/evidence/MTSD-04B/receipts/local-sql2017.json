@@ -1,0 +1,105 @@
+[
+  {
+    "Scenario": "tenant-role-reference",
+    "Kind": "http",
+    "Observed": {
+      "Status": 200,
+      "Body": {
+        "Revision": "39ca60f5159e1e45583b7902b708ec4b7a906fa4a289648858ad5c054fe936d4",
+        "Unchanged": false,
+        "Entities": [
+          {
+            "RoleId": "53cdb762-fd27-4353-a6e5-73d21dc338f8",
+            "RoleName": "Tenant B label"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-role-reference",
+    "Kind": "http",
+    "Observed": {
+      "Status": 200,
+      "Body": {
+        "Revision": "831cdce44b11f53c80aa4de46c3fdfe3529eebedb1c53672cbcd99e6fd2ca9ba",
+        "Unchanged": false,
+        "Entities": [
+          {
+            "RoleId": "53cdb762-fd27-4353-a6e5-73d21dc338f8",
+            "RoleName": "Tenant A label"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-role-reference",
+    "Kind": "http",
+    "Observed": {
+      "Status": 200,
+      "Body": {
+        "Revision": "831cdce44b11f53c80aa4de46c3fdfe3529eebedb1c53672cbcd99e6fd2ca9ba",
+        "Unchanged": true,
+        "Entities": []
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-role-reference",
+    "Kind": "http",
+    "Observed": {
+      "Status": 200,
+      "Body": {
+        "Revision": "81446780599ef21bdf356d51c9220c6c6882d8ce4f9ec57327631c8dec2ee071",
+        "Unchanged": false,
+        "Entities": [
+          {
+            "RoleId": "53cdb762-fd27-4353-a6e5-73d21dc338f8",
+            "RoleName": "Tenant A label"
+          },
+          {
+            "RoleId": "b14eb45f-3efe-491a-bd06-923de705ca3f",
+            "RoleName": "Tenant A second"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-role-reference",
+    "Kind": "http",
+    "Observed": {
+      "Status": 200,
+      "Body": {
+        "Revision": "39ca60f5159e1e45583b7902b708ec4b7a906fa4a289648858ad5c054fe936d4",
+        "Unchanged": true,
+        "Entities": []
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-role-reference",
+    "Kind": "http",
+    "Observed": {
+      "Status": 200,
+      "Body": {
+        "Revision": "39ca60f5159e1e45583b7902b708ec4b7a906fa4a289648858ad5c054fe936d4",
+        "Unchanged": true,
+        "Entities": []
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-role-reference",
+    "Kind": "http",
+    "Observed": {
+      "Status": 200,
+      "Body": {
+        "Revision": "39ca60f5159e1e45583b7902b708ec4b7a906fa4a289648858ad5c054fe936d4",
+        "Unchanged": true,
+        "Entities": []
+      }
+    }
+  }
+]
