@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Cors;
 using Microsoft.Data.SqlClient;
 using SerenityApi.Authentication;
 using SerenityApi.Initialization;
+using SerenityApi.Lookups;
 using System.Data;
 
 namespace SerenityApi.Administration;
@@ -23,11 +24,30 @@ public sealed class TenantAdministrationEndpoint(ITenantContext tenant, TimeProv
     {
         var (skip, take) = Page(request);
         var connection = await AuthorizeAsync(unitOfWork, cancellationToken);
-        var roles = await SqlMapper.QueryAsync<TenantRoleItem>(connection, """
-            SELECT RoleId, RoleName FROM dbo.TenantRoles WHERE TenantId = @tenantId
-            ORDER BY NormalizedRoleName, RoleId OFFSET @skip ROWS FETCH NEXT @take ROWS ONLY;
-            """, new { tenantId = tenant.TenantId, skip, take = take + 1 }, cancellationToken: cancellationToken);
-        return new Result<TenantRolePage>(new(roles.Take(take).ToArray(), roles.Count() > take));
+        var roles = await new TenantRoleCatalog(tenant.TenantId).ReadAsync(connection, null, skip, take + 1, cancellationToken);
+        return new Result<TenantRolePage>(new(roles.Take(take).ToArray(), roles.Length > take));
+    }
+
+    [HttpPost("Role/Lookup"), AdminJsonRequest]
+    public async Task<ActionResult<TenantRoleLookupResponse>> LookupRoles(IUnitOfWork unitOfWork, AdminRoleLookupRequest request,
+        CancellationToken cancellationToken)
+    {
+        var connection = await AuthorizeAsync(unitOfWork, cancellationToken);
+        var page = await LookupExecutor.ReadAsync<TenantRoleItem>(new TenantRoleCatalog(tenant.TenantId), connection,
+            request.Search, request.Skip, request.Take, int.MaxValue, InvalidRequest, cancellationToken);
+        return new Result<TenantRoleLookupResponse>(new(page.Entities, page.Skip, page.Take, page.More));
+    }
+
+    [HttpPost("Role/Reference"), AdminJsonRequest]
+    public async Task<ActionResult<TenantRoleReferenceResponse>> ReferenceRoles(IUnitOfWork unitOfWork, AdminRoleReferenceRequest request,
+        CancellationToken cancellationToken)
+    {
+        if (request.KnownRevision is { } known && (known.Length != 64 || !known.All(Uri.IsHexDigit)))
+            throw InvalidRequest();
+
+        var connection = await AuthorizeAsync(unitOfWork, cancellationToken);
+        var reference = await new TenantRoleCatalog(tenant.TenantId).ReadReferenceAsync(connection, request.KnownRevision, cancellationToken);
+        return new Result<TenantRoleReferenceResponse>(reference);
     }
 
     [HttpPost("Membership/List"), AdminJsonRequest]

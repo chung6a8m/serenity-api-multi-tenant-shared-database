@@ -44,6 +44,7 @@ public sealed partial class TenantAuthorityTests(TenantProofFixture fixture) : I
             "POST /api/v2/Administration/Membership/List", "POST /api/v2/Administration/Membership/SetActive",
             "POST /api/v2/Administration/Membership/SetPermissions", "POST /api/v2/Administration/Membership/SetRoles",
             "POST /api/v2/Administration/Role/Create", "POST /api/v2/Administration/Role/List",
+            "POST /api/v2/Administration/Role/Lookup", "POST /api/v2/Administration/Role/Reference",
             "POST /api/v2/Administration/Role/SetPermissions", "POST /api/v2/Warehouse/List",
             "POST /api/v2/Warehouse/Lookup", "POST /api/v2/Warehouse/Retrieve" },
             Routes(fixture.Host.Services).Except(ordinaryRoutes).Order(StringComparer.Ordinal));

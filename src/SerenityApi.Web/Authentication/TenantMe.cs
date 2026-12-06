@@ -44,7 +44,8 @@ internal static class TenantMe
             }
         }
         if (permissions.Contains(TenantPermissions.Admin, StringComparer.Ordinal))
-            operations.AddRange(["Administration.Role.List", "Administration.Role.Create", "Administration.Role.SetPermissions",
+            operations.AddRange(["Administration.Role.List", "Administration.Role.Lookup", "Administration.Role.Reference",
+                "Administration.Role.Create", "Administration.Role.SetPermissions",
                 "Administration.Membership.List", "Administration.Membership.SetRoles", "Administration.Membership.SetPermissions",
                 "Administration.Membership.SetActive"]);
         return [.. operations];
