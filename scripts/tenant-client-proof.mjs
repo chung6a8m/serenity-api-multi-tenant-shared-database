@@ -9,6 +9,7 @@ import { createInterface } from 'node:readline';
 const { chromium } = createRequire(new URL('../clients/web-probe/package.json', import.meta.url))('playwright-core');
 const hostDll = resolve(process.env.MTSD_HOST_DLL ?? 'src/SerenityApi.Web/bin/Debug/net10.0/SerenityApi.Web.dll');
 const nativeDll = resolve(process.env.MTSD_NATIVE_DLL ?? 'clients/dotnet-probe/bin/Debug/net10.0/SerenityApi.DotnetProbe.dll');
+const cutover = process.argv.includes('--cutover');
 const database = 'MtsdSdk_' + randomBytes(16).toString('hex');
 const tenantA = randomUUID();
 const tenantB = randomUUID();
@@ -20,6 +21,7 @@ const clientEnvironment = Object.fromEntries(Object.entries(process.env).filter(
   !/^(SAPI_PROBE_|SAPI_SQL_TEST_CONNECTION|ConnectionStrings__)/i.test(key)));
 const hostEnvironment = { ...clientEnvironment, ASPNETCORE_ENVIRONMENT: 'Development',
   Authentication__EnableProofClient: 'true', Authentication__EnableTenantProof: 'true',
+  Warehouse__EnableTenantCutover: cutover ? 'true' : 'false',
   ConnectionStrings__Default__ProviderName: 'Microsoft.Data.SqlClient',
   ConnectionStrings__Default__ConnectionString: `Server=localhost;Database=${database};Integrated Security=true;TrustServerCertificate=true` };
 
@@ -96,6 +98,21 @@ try {
     INSERT dbo.Warehouses (WarehouseId, TenantId, Code, Name)
     VALUES (NEWID(), @a, 'SDK-A', 'A Warehouse'), (NEWID(), @b, 'SDK-B1', 'B Warehouse One'), (NEWID(), @b, 'SDK-B2', 'B Warehouse Two');
   `);
+  if (cutover) {
+    stage = 'apply cutover migrations';
+    sql('master', `ALTER DATABASE [${database}] SET RESTRICTED_USER WITH ROLLBACK IMMEDIATE;`);
+    try {
+      assert.equal(spawnSync('dotnet', [hostDll, '--migrate-tenant-warehouse'],
+        { env: hostEnvironment, stdio: 'ignore', windowsHide: true }).status, 0);
+      sql(database, `
+        IF (SELECT COUNT(*) FROM dbo.VersionInfo WHERE Version IN (20261206150000, 20261206170000)) <> 2
+            OR COLUMNPROPERTY(OBJECT_ID(N'dbo.Warehouses'), N'TenantId', 'AllowsNull') <> 0
+            THROW 51134, 'Cutover proof expected both migrations and non-null Warehouse tenant.', 1;
+      `);
+    } finally {
+      sql('master', `ALTER DATABASE [${database}] SET MULTI_USER;`);
+    }
+  }
   stage = 'start Kestrel and web probe';
   host = child('dotnet', [hostDll, '--urls', 'https://127.0.0.1:0'], hostEnvironment);
   const listening = await readLine(lines(host), line => line.includes('Now listening on: https://127.0.0.1:'));
@@ -105,9 +122,14 @@ try {
     SAPI_PROBE_AUTHORITY: authority, SAPI_PROBE_TENANT_MODE: '1' });
   await readLine(lines(web), line => line === `Web probe ready at ${origin}`);
 
-  stage = 'browser tenant A';
+  stage = 'published host readiness in Chrome';
   browser = await chromium.launch({ channel: 'chrome' });
   const context = await browser.newContext();
+  const healthPage = await context.newPage();
+  const readiness = await healthPage.goto(authority + '/health/ready');
+  assert.equal(readiness?.status(), 200);
+  await healthPage.close();
+  stage = 'browser tenant A';
   const page = await context.newPage();
   const wire = [];
   const pageErrors = [];
@@ -143,7 +165,7 @@ try {
   assert.deepEqual(pageErrors, []);
   if (process.env.MTSD_PROOF_SCREENSHOT)
     await page.screenshot({ path: process.env.MTSD_PROOF_SCREENSHOT });
-  console.log(JSON.stringify({ proof: 'web', browser: browser.version(), tenantA, tenantB, warehouseCounts: [1, 2], draftCleared: true, wire }));
+  console.log(JSON.stringify({ proof: 'web', browser: browser.version(), tenantA, tenantB, cutover, warehouseCounts: [1, 2], draftCleared: true, wire }));
   await context.close();
 
   stage = 'native tenant authorization';
@@ -166,7 +188,7 @@ try {
     await nativeContext.close();
   }
   assert.equal((await nativeExit)[0], 0);
-  console.log(JSON.stringify({ proof: 'native', tenantA, tenantB, warehouseCounts: [1, 2], pkce: 'S256' }));
+  console.log(JSON.stringify({ proof: 'native', tenantA, tenantB, cutover, warehouseCounts: [1, 2], pkce: 'S256' }));
 } catch {
   console.error(`Tenant client proof failed at ${stage}.`);
   process.exitCode = 1;
