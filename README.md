@@ -1,4 +1,14 @@
-﻿# serenity-api
+﻿# serenity-api-multi-tenant-shared-database
+
+**Repository chính:** https://github.com/chung6a8m/serenity-api-multi-tenant-shared-database
+
+Dự án kế thừa nguyên trạng baseline `serenity-api` tại commit `288a1c714e9f9d206705ef6227654c017e6a33fd` để phát triển Web API + independent clients đa tenant **trên một SQL Server shared database**. Xem [Multi-tenant project index](docs/tenancy/README.md), [ADR](docs/tenancy/ADR-001-shared-database.md), [roadmap](docs/tenancy/roadmap.md) và [acceptance](docs/tenancy/acceptance.md).
+
+> **Trạng thái:** baseline import đã khớp 412/412 Git blob; **runtime multi-tenancy chưa triển khai/NOT_VERIFIED**. Nội dung SAPI bên dưới được giữ làm baseline tham chiếu và các link/evidence đã ghi thuộc repository nguồn, không phải proof của repository mới.
+
+---
+
+# serenity-api
 
 Web API trên .NET 10, tái sử dụng Serenity và Serene, phục vụ các client phát triển độc lập.
 

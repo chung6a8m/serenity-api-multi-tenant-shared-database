@@ -1,4 +1,12 @@
-﻿# Hướng dẫn làm việc trong serenity-api
+﻿# Hướng dẫn bổ sung dành cho repository multi-tenant
+
+Repo chính là `chung6a8m/serenity-api-multi-tenant-shared-database`, **không phải** `chung6a8m/serenity-api`. Baseline nguồn đã pin `288a1c714e9f9d206705ef6227654c017e6a33fd`; tuyệt đối không push/sửa repository nguồn. Đọc `docs/tenancy/README.md`, ADR, roadmap và acceptance trước khi triển khai một increment. Shared SQL Server database, mọi tenant-owned row bắt buộc có TenantId do server kiểm soát. Security/auth/lookup/cache/admin/SDK phải giữ tenant isolation end-to-end, ưu tiên 0 patch Serenity core. Evidence của SAPI nguồn không thay thế bằng chứng MTSD; không tuyên bố PASS khi chưa kiểm chứng SQL thật.
+
+Các quy tắc nguồn còn áp dụng dưới đây, ngoại trừ tên repository/bối cảnh được thay bằng yêu cầu multi-tenant ở trên.
+
+---
+
+# Hướng dẫn làm việc trong serenity-api
 
 ## Bối cảnh và phạm vi
 
