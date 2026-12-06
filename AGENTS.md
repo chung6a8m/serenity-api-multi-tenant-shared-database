@@ -29,7 +29,7 @@ Chủ dự án đã chấp thuận kiến trúc nền. Tiếp tục thực hiệ
 
 ## Quy trình increment
 
-- Mỗi PR ưu tiên một increment trong [roadmap](docs/roadmap/increments.md); có thể chia nhỏ thêm khi đầu ra được review độc lập, cập nhật dependency và acceptance mapping cùng lúc.
+- Mỗi PR MTSD ưu tiên một increment trong [roadmap multi-tenant](docs/tenancy/roadmap.md); roadmap [SAPI nguồn](docs/roadmap/increments.md) chỉ là lịch sử baseline. Có thể chia nhỏ khi đầu ra được review độc lập, cập nhật dependency và acceptance mapping cùng lúc.
 - Bắt đầu từ HEAD mới của nhánh mặc định; bảo toàn thay đổi đang có. Không force-push, ghi đè lịch sử hay bỏ điều kiện bảo vệ nhánh để hoàn thành công việc.
 - Yêu cầu triển khai một increment bao gồm các sửa chữa và kiểm chứng cần thiết cho increment đó. Việc merge theo yêu cầu của người dùng và chính sách repository hiện hành; không suy diễn thành tự động merge mọi increment tương lai.
 - Tài liệu nền ban đầu được commit vào `main` theo yêu cầu tạo repository của chủ dự án. Các increment ứng dụng đi qua PR độc lập.

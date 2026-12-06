@@ -20,4 +20,6 @@
 - Không phá cơ chế revocation, admin permissions, warehouse concurrency, idempotency và audit đã được chứng minh ở repo nguồn.
 - Tenant boundary áp dụng mọi endpoint có dữ liệu tenant: List/Retrieve/Create/Update/Delete, lookup/reference, admin, cache, export/file nếu được thêm sau này.
 
+**Release barrier:** MTSD-01 chỉ chuẩn bị schema/backfill rehearsal, MTSD-03B đồng bộ cutover constraint + write handlers, MTSD-06 mới quyết định mở tenant thứ hai ngoài môi trường kiểm chứng sau khi Admin/permission/cache/SDK và toàn bộ route inventory đều đạt oracle. Không coi host multi-tenant an toàn chỉ vì có `TenantId`.
+
 **Không đánh dấu MTSD-01..06 PASS nếu chỉ có tài liệu hoặc test giả lập.** Phân biệt SOURCE_REVIEWED, LOCAL_VERIFIED, CI_VERIFIED, NOT_VERIFIED và BLOCKED.

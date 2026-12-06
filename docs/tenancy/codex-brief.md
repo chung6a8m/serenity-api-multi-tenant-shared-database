@@ -7,12 +7,13 @@ Repository **đích**: `chung6a8m/serenity-api-multi-tenant-shared-database`. Ng
 ## Nhiệm vụ theo increment
 
 1. Chọn **một** increment chưa triển khai trong [roadmap](roadmap.md) theo dependency, tạo PR độc lập base từ `main` HEAD mới.
-2. Inventory tất cả file/SQL table/endpoint liên quan, nhất là `src/SerenityApi.Web/Authentication`, `Modules/Administration`, `Modules/Warehouse`, `Migrations/DefaultDB`, `clients` và `tests`.
+2. Inventory tất cả file/SQL table/endpoint liên quan, nhất là `src/SerenityApi.Web/Authentication`, `Modules/Administration`, `Modules/Warehouse`, `Migrations/DefaultDB`, `clients` và `tests`. Snapshot `EndpointDataSource` theo từng host profile; thử negative routes đã đóng (`/Services`, DynamicData/DynJS, File, export, Serene admin), không chỉ `/api/v1`.
 3. Thiết kế tenant scope end-to-end, không chỉ thêm field `TenantId`. Tái sử dụng Serenity handlers, Row, query/behaviors, OpenIddict; giữ 0 patch core.
 4. Thêm real SQL tests cho integrity + 2-tenant oracle cùng HTTP/token tests, kể cả negative paths. Không làm yếu timeout, assertion hoặc quyền truy cập chỉ để suite xanh.
 5. Cập nhật contract/OpenAPI/SDK nếu wire payload thay đổi; bảo toàn web/native/TypeScript/.NET test và semantics version.
 6. Cập nhật ADR, migration/runbook/evidence theo thực tế, ghi SOURCE_REVIEWED/LOCAL_VERIFIED/CI_VERIFIED/NOT_VERIFIED chính xác.
 7. Dừng và ghi BLOCKED nếu không thể chứng minh tenant isolation, data migration/restore hoặc cần sửa Serenity core ngoài thiết kế. Không tự merge.
+8. MTSD-01B chỉ schema preparation/rehearsal; không ép `TenantId NOT NULL` khi write handlers cũ chưa tương thích. MTSD-03B cutover DB+handler đồng bộ, MTSD-06 quyết định activation. Không mở tenant thứ hai trong host thực trước admin/permissions/cache/client isolation gate.
 
 ## Mẫu PR description
 

@@ -4,13 +4,13 @@ Repo chính: [serenity-api-multi-tenant-shared-database](https://github.com/chun
 
 | Increment | Mục tiêu và thay đổi chính | Gate / trạng thái |
 | --- | --- | --- |
-| **MTSD-00** | Import nguyên trạng baseline API, auth, SDK, tests, CI; giữ notices/provenance; thêm ADR/roadmap và chính sách không coi evidence nguồn là evidence đích. | **SOURCE_IMPORTED** vào review branch, 412/412 Git blobs giống nguồn. Build/CI trên đích **NOT_VERIFIED** khi tạo tài liệu. |
+| **MTSD-00** | Import baseline API, auth, SDK, tests, CI; giữ provenance; phân biệt evidence nguồn/đích. | **SOURCE_IMPORTED**; so sánh độc lập: 410/412 source blobs không đổi trên PR HEAD `726d0728` (2 file nhận diện repo sửa, 6 tài liệu mới). CI baseline ở HEAD đó **PASS**: [run #47619418344](https://github.com/chung6a8m/serenity-api-multi-tenant-shared-database/actions/runs/47619418344), 308/309 SQL integration tests (1 explicit skip). CI final HEAD phải xác minh riêng; tenant isolation **NOT_VERIFIED**. |
 | **MTSD-01A** | Shared DB catalog: Organizations, Tenants, TenantMemberships; SQL keys, unique, audit, active/revision và migrations fresh-install. | Fresh SQL schema + 2 tenant fixtures; FK/unique/invalid memberships; real SQL PASS. |
-| **MTSD-01B** | Upgrade path một tenant hiện hữu; gắn TenantId cho Warehouse và chuẩn bị bảng role/grant; cross-table FK, tenant indexes; reversible rehearsal. | Migration/backfill/rollback/restore; zero NULL/ambiguous ownership; production data không bị auto-assign. |
+| **MTSD-01B** | Inventory/rehearsal nâng cấp single-tenant; chuẩn bị cột TenantId tương thích, backfill Warehouse sau phê duyệt; thiết kế role/grant và tenant indexes. **Chưa ép TenantId NOT NULL hoặc kích hoạt tenant thứ hai** trước khi write handlers tương thích. | Backup/restore, checksum/count, orphan detection; Create/Update baseline vẫn chạy; không tự backfill production. |
 | **MTSD-02A** | `ITenantContext` fail-closed, tenant selection/issuance trong PKCE/OpenIddict, token `tenant_id`, authority checks, refresh binding. | 2-tenant HTTP/token matrix; tampered claim/header, revoked membership, restart. |
 | **MTSD-02B** | `/me`: danh sách tenant được phép, active tenant và capability theo tenant; platform/tenant auth policy phân biệt. | Cấm lộ membership/capability chéo tenant; client switching yêu cầu authorized flow mới. |
 | **MTSD-03A** | Warehouse row + read/List/Retrieve/Lookup/Reference scope theo TenantId đồng thời giữ owner scope. | Real SQL A/B read/lookup matrix, pagination/count/filter, no leaked ID. |
-| **MTSD-03B** | Create/Update/Delete concurrency, lock/probe, lookup/editor writes, audit và protection khỏi mass-assignment. | Cross-tenant guessing & race tests; rollback/isolation; không rò write. |
+| **MTSD-03B** | Create/Update/Delete/lookup writes tenant-aware, lock/probe, audit, chống mass-assignment; **cutover có kiểm soát** sang TenantId NOT NULL, tenant composite FK/unique sau khi toàn bộ write-path tương thích, kèm rollback/restore. | Cross-tenant guessing/race, real SQL schema proofs; không lỗi Create baseline, không rò write; DB/app cùng gate, chưa mở multi-tenant rộng rãi. |
 | **MTSD-04A** | Role/permission/membership theo tenant; tenant admin, protected platform policy, permission generation/revision. | User A+B different roles; admin A không grant B; 2-tenant permission oracle. |
 | **MTSD-04B** | Tenant-aware Role Lookup/Reference, permission/user caches; eviction khi grant/revoke và membership change. | Cache key phải có tenant/subject/revision hoặc disable; warm cache A→B không bleed. |
 | **MTSD-05** | OpenAPI/SDK Web/.NET/TypeScript, auth tenant selection, `/me` tenant capabilities, cache clearing and draft isolation. | Integration contract/SDK, two tenant E2E, browser/native, no cross-tenant draft state. |
@@ -21,6 +21,13 @@ Repo chính: [serenity-api-multi-tenant-shared-database](https://github.com/chun
 `MTSD-00 → 01A → 01B → 02A → 02B → 03A → 03B → 04A → 04B → 05 → 06`.
 
 Tenant-bound endpoints ở repository mới **không được công bố là tenant-safe** cho đến khi các enforcement path liên quan đều có test thực. Mỗi PR cần nêu vùng dữ liệu mới/đổi, migration ownership, threat model, acceptance IDs và SDK compatibility. Có thể tách PR nhỏ hơn nếu gate không yếu đi.
+
+## Release barrier và thứ tự cutover
+
+- **MTSD-01A/01B = PREPARE ONLY:** schema/catalog và backfill rehearsal không tự bật multi-tenant; không tạo constraint khiến Create/Update single-tenant thất bại. Nếu buộc phải phá tương thích, phải khóa endpoint và có kế hoạch cutover/restore được duyệt.
+- **MTSD-02/03 = ISOLATION IN PROGRESS:** kiểm chứng tenant context, auth và Warehouse read/write trong môi trường giới hạn. `NOT NULL`, FK/unique composite và write handlers phải cutover cùng nhau; **không nhận tenant thứ hai cho traffic thực** khi Administration/permission/cache còn global.
+- **MTSD-04/05 = SECURITY + CLIENT GATE:** role/grant, reference caches, `/me`, SDK và client state phải cô lập theo tenant trước khi mở luồng đa tenant. Route hoặc dữ liệu chưa phân loại rõ phải deny/đóng.
+- **MTSD-06 = ACTIVATION DECISION:** chỉ mở multi-tenant ngoài fixture khi có full method/path inventory qua `EndpointDataSource`, real SQL + HTTP matrix và recovery proof tại final HEAD. Các route `/Services/*`, `/DynamicData/*`, `/DynJS.axd/*`, `/File/*`, export và UI/Serene admin đã đóng trong baseline phải vẫn đóng hoặc có tenant-scope oracle độc lập. Kiểm tra default, Development proof, managed host profiles; route mới mặc định BLOCKED cho đến khi phân loại.
 
 ## Quyết định cần đóng bằng evidence trong từng increment
 

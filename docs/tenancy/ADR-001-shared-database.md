@@ -54,12 +54,20 @@ Mọi `List`, `Retrieve`, `Create`, `Update`, `Delete`, `Lookup`, `Reference`, a
 - SQL indexes/FKs/uniques phải tính đến tenant; nếu dùng connection pool, tuyệt đối không để context của request A tồn tại trong B. SQL Server RLS có thể đánh giá như lớp defense-in-depth sau này, **không thay** application-level filters và chưa được mặc định kích hoạt.
 - Query/cache permission hiện tại đang dùng global user/role service: phải mở rộng cache key ít nhất theo (`TenantId`, `UserId`, security/permission revision), chống data bleed. `Administration/Role/Reference` và mọi bounded lookup phải được scope; **disable cache** nếu chưa thể chứng minh tenant isolation/invalidation.
 
+### Route/profile inventory phải fail-closed
+
+Baseline hiện **đóng** nhiều bề mặt Serene (`/Services/Administration/*`, dynamic lookup, file/export và UI routes), nhưng đó chỉ là bằng chứng của baseline, không bảo đảm an toàn khi increment mở controllers/middleware mới. Mỗi thay đổi routing phải kiểm kê mọi method/path qua `EndpointDataSource`, đối chiếu allowlist theo profile (default, Development proof, managed), kiểm thử negative GET/POST và phân loại mỗi route tenant-owned/platform-only/public/closed. Không chỉ kiểm tra `/api/v1/*`. Route chưa chứng minh authority + isolation phải giữ 404/deny; cookie admin/role global không tự cấp quyền tenant.
+
+### Trạng thái chuyển tiếp triển khai
+
+`SCHEMA_PREPARED` (MTSD-01) khác `TENANT_RUNTIME_READY` (sau MTSD-04/05). Thêm `Organizations`, `Tenants` hoặc `TenantId` không được tự làm host nhận tenant thứ hai. Trước khi auth, Warehouse, Administration, permission, cache, SDK và route inventory đều bảo vệ, tenant thứ hai chỉ dùng trong fixture kiểm chứng bị cô lập; deploy phục vụ traffic phải fail-closed. Cutover chính thức cần activation gate và evidence MTSD-06, không mặc định enable vì migration thành công.
+
 ## 5. Schema upgrade và data migration
 
 Giữ FluentMigrator sở hữu `dbo`; EF Core chỉ quản lý OpenIddict/auth schema. Không sửa migration lịch sử đã chạy; thêm migration tiến hóa mới.
 
 - Fresh install tạo platform catalog + tenant membership + tenant-owned rows theo thứ tự an toàn; seed synthetic tách biệt.
-- Existing single-tenant **chỉ** backfill vào một tenant được chỉ định sau khi owner/DB inventory được xác nhận; `ADD TenantId NULL → backfill → validate → ALTER NOT NULL → index/FK cutover` trong kế hoạch riêng.
+- Existing single-tenant **chỉ** backfill vào một tenant được chỉ định sau khi owner/DB inventory được xác nhận. **MTSD-01B chỉ chuẩn bị/rehearsal** `ADD TenantId NULL → backfill → validate` trong trạng thái tương thích Create/Update hiện tại. `ALTER NOT NULL`, tenant composite FK/unique và release tenant-aware handlers phải cùng một **MTSD-03B cutover được gate** (maintenance/quiesce hoặc expand–migrate–contract có chứng cứ). Không áp constraint sớm hơn write-path tương thích; kiểm chứng restore và zero NULL/orphan trước khi mở endpoint.
 - Không âm thầm gán dữ liệu production vào tenant mặc định hoặc làm schema destructive khi chưa có backup/rollback rehearsal.
 - Xử lý historical roles/grants và token families trước khi cho phép cấp token tenant mới; orphan/ambiguous rows phải STOP với evidence.
 - Sau upgrade, không cho legacy token không có `tenant_id` truy cập tenant API.

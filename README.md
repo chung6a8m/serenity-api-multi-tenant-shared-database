@@ -81,8 +81,8 @@ Web API trên .NET 10, tái sử dụng Serenity và Serene, phục vụ các cl
 
 ## Phạm vi repository
 
-- Repo chính: [chung6a8m/serenity-api](https://github.com/chung6a8m/serenity-api).
-- Bối cảnh dự án: `serenity-v10-api`.
+- Repo baseline nguồn (tài liệu lịch sử): [chung6a8m/serenity-api](https://github.com/chung6a8m/serenity-api). Repo chính cho MTSD: [serenity-api-multi-tenant-shared-database](https://github.com/chung6a8m/serenity-api-multi-tenant-shared-database).
+- Bối cảnh dự án nguồn: `serenity-v10-api`; các increment multi-tenant theo `docs/tenancy/roadmap.md`.
 - Tài liệu chính viết bằng tiếng Việt; API identifiers và tên lớp dùng tiếng Anh.
 - Mọi thông tin kiểm chứng runtime được ghi theo commit cụ thể; không suy ra kết quả từ việc tài liệu đã được commit.
 

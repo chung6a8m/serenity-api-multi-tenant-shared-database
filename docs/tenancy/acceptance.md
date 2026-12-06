@@ -8,6 +8,7 @@ Quy ước: mọi ID bên dưới có trạng thái ban đầu **NOT_VERIFIED**,
 | MT-DB-02 | Mã Warehouse.Code giống nhau ở A/B; trùng Code trong cùng tenant | A/B được phép, cùng tenant bị unique từ chối. |
 | MT-DB-03 | Insert/Update child tham chiếu parent thuộc tenant khác | FK/composite authority reject, không ghi dữ liệu mồ côi. |
 | MT-DB-04 | Upgrade single-tenant → TenantId non-null, restore và rollback rehearsal | Không NULL/orphan, không tự gán tenant production thiếu xác nhận, checksum/data count khớp. |
+| MT-DB-05 | Deploy MTSD-01B preparation rồi Create/Update bằng handler cũ; tiếp đến MTSD-03B cutover đồng bộ handler + constraint | Trước cutover không lỗi NOT NULL/write regression; sau cutover mọi write ghi TenantId server-side, zero NULL/orphan, restore proof. |
 | MT-AUTH-01 | Bearer thiếu tenant/claim sai/header khác tenant/token bị sửa | 401/403 theo contract; không có data query được phép. |
 | MT-AUTH-02 | Access/refresh của A dùng dưới B hoặc tenant inactive | Không đổi tenant ngầm, refresh từ chối khi membership revoked. |
 | MT-AUTH-03 | User A+B đổi tenant qua authorized flow, session/token restart | Context đúng tenant, prior tenant cache/claims không được tái sử dụng. |
@@ -21,9 +22,11 @@ Quy ước: mọi ID bên dưới có trạng thái ban đầu **NOT_VERIFIED**,
 | MT-ADMIN-02 | Permission grants khác nhau theo tenant với cùng UserId | /me và API capability khác nhau đúng; sửa/revoke A không làm B có thêm quyền. |
 | MT-ADMIN-03 | Permission/role reference cache đổi tenant, grant/revoke, user disable | No stale privilege, no cross-tenant rows; revision/eviction proof. |
 | MT-SDK-01 | Web/.NET/TS SDK với cùng user A+B chuyển tenant | Token/context/lookup cache/draft state phân lập, OpenAPI khớp payload. |
+| MT-HTTP-01 | Inventory method/path qua EndpointDataSource theo default/proof/managed; GET/POST route baseline closed và route mới/cookie admin | `/Services/*`, `/DynamicData/*`, `/DynJS.axd/*`, `/File/*`, export, UI/Serene admin không mở lại vô ý; mọi tenant-owned route có tenant scope + auth hoặc fail-closed. |
 | MT-OPS-01 | Parallel requests A/B, fail/retry, connection pooling, host restart | Không bleed context/session/cache; audit ghi đúng TenantId. |
 | MT-OPS-02 | SQL data integrity, migration provenance, CI final HEAD | Raw receipts, workflow/check conclusion và package digests, không dùng synthetic-only làm prod proof. |
+| MT-OPS-03 | Deploy một phần MTSD-01/02/03 khi admin/permissions/cache còn global; thử kích hoạt tenant thứ hai ngoài fixture | Multi-tenant runtime bị chặn tới activation gate MTSD-06; không có traffic thật vào tenant B hoặc route có security-plane chưa phân vùng. |
 
-**Blocker nghiêm trọng:** bất kỳ lộ B qua List, Retrieve, Lookup, Admin, Role Reference, refresh hoặc cache; schema thiếu ràng buộc tenant trên mutation path; quyền platform cấp ngầm; SQL false PASS; hoặc tiếp tục khi security authority không sẵn sàng. Khi blocker xuất hiện, giữ PR chưa merge và ghi evidence.
+**Blocker nghiêm trọng:** bất kỳ lộ B qua List, Retrieve, Lookup, Admin, Role Reference, refresh hoặc cache; schema thiếu ràng buộc tenant trên mutation path; quyền platform cấp ngầm; SQL false PASS; hoặc tiếp tục khi security authority không sẵn sàng; kích hoạt tenant thứ hai trước activation gate; hoặc áp `NOT NULL` trước khi write handlers tương thích. Khi blocker xuất hiện, giữ PR chưa merge và ghi evidence.
 
 **Chưa có acceptance nào PASS ở thời điểm khởi tạo repo này.**
