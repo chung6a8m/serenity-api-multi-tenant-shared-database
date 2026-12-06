@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../../scripts/Invalidate-RestoredSessions.sql" CopyToOutputDirectory="PreserveNewest" Link="Invalidate-RestoredSessions.sql" />
+    <None Include="../../scripts/Prepare-WarehouseTenantBackfill.sql" CopyToOutputDirectory="PreserveNewest" Link="Prepare-WarehouseTenantBackfill.sql" />
     <None Include="../../docs/evidence/SAPI-00C/warehouse-http.json" CopyToOutputDirectory="PreserveNewest" Link="warehouse-http.json" />
     <None Include="../../docs/contracts/serialization-fixture.json" CopyToOutputDirectory="PreserveNewest" Link="serialization-fixture.json" />
     <None Include="../../docs/contracts/serialization-fixture.schema.json" CopyToOutputDirectory="PreserveNewest" Link="serialization-fixture.schema.json" />

@@ -8,6 +8,7 @@
 2. [Roadmap MTSD-00..06](roadmap.md): thứ tự PR, dependency, phạm vi và gate.
 3. [Acceptance/security matrix](acceptance.md): các oracle chống rò rỉ và bằng chứng tối thiểu.
 4. [Codex implementation brief](codex-brief.md): chỉ dẫn triển khai increment độc lập.
+5. [Warehouse upgrade rehearsal](upgrade-rehearsal.md): inventory single-tenant, backfill và phục hồi trước cutover.
 
 Đây là repo **độc lập**. Không sửa `chung6a8m/serenity-api`; các tài liệu `docs/evidence/SAPI-*` được import là **lịch sử kiểm chứng của repo nguồn**, không phải kết quả tenant isolation của repo này.
 
