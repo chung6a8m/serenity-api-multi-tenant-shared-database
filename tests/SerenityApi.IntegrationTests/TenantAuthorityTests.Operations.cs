@@ -83,9 +83,12 @@ public sealed partial class TenantAuthorityTests
             await sql.OpenAsync(Cancellation);
         }
         await Sql(sql, """
-            WITH numbers AS (
-                SELECT TOP (4000) ROW_NUMBER() OVER (ORDER BY a.object_id, b.object_id, c.object_id) AS n
-                FROM sys.objects AS a CROSS JOIN sys.objects AS b CROSS JOIN sys.objects AS c
+            WITH digits AS (
+                SELECT n FROM (VALUES (0), (1), (2), (3), (4), (5), (6), (7), (8), (9)) AS valueset(n)
+            ), numbers AS (
+                SELECT 1 + units.n + tens.n * 10 + hundreds.n * 100 + thousands.n * 1000 AS n
+                FROM digits units CROSS JOIN digits tens CROSS JOIN digits hundreds CROSS JOIN digits thousands
+                WHERE thousands.n < 4
             )
             INSERT dbo.Warehouses (TenantId, WarehouseId, Code, Name, ReadOwnerUserId)
             SELECT partition.TenantId, NEWID(), CONCAT(partition.Prefix, n.n), CONCAT(partition.Prefix, RIGHT(CONCAT('0000', n.n), 4)),
