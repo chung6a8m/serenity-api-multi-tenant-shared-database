@@ -14,7 +14,7 @@ Repo chính: [serenity-api-multi-tenant-shared-database](https://github.com/chun
 | **MTSD-04A** | Role/permission/membership theo tenant, tenant admin, quyền operator riêng và permission revision. | **LOCAL_VERIFIED** trong Development proof trên SQL Server thật. User A+B có quyền khác nhau, direct deny có hiệu lực ngay và tenant admin A bị chặn với ID thuộc B. [Hồ sơ kiểm chứng](../evidence/MTSD-04A/closeout.md). |
 | **MTSD-04B** | Tenant-scoped Role Lookup/Reference, kiểm quyền và membership trong từng request. | **LOCAL_VERIFIED** trong Development proof trên SQL Server thật. Tenant reference và permission dùng truy vấn trực tiếp, với revision của reference ràng buộc tenant. [Hồ sơ kiểm chứng](../evidence/MTSD-04B/closeout.md). |
 | **MTSD-05** | OpenAPI/SDK Web/.NET/TypeScript, chọn tenant bằng PKCE, `/me` và tách state client. | **LOCAL_VERIFIED** bằng SQL, Kestrel HTTPS, Chrome và .NET native loopback. [Hồ sơ kiểm chứng](../evidence/MTSD-05/closeout.md). |
-| **MTSD-06** | SQL restore/upgrade, revoke/recovery, load/perf index qualification, source/CI/provenance closeout. | Independent raw SQL/HTTP receipts, CI on final HEAD, explicit LOCALLY/CI VERIFIED scope. |
+| **MTSD-06** | SQL restore/upgrade, revoke/recovery, load/perf index qualification, route inventory và provenance. | **LOCAL_VERIFIED** trên laptop, 337/337 integration và E2E cutover Chrome/.NET. Chủ dự án chấp nhận evidence local, CI final HEAD giữ **NOT_VERIFIED**. Activation ngoài fixture giữ đóng. [Hồ sơ kiểm chứng](../evidence/MTSD-06/closeout.md). |
 
 ## Sequencing and dependencies
 

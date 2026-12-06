@@ -1,0 +1,38 @@
+{
+  "SourceCommit": "14084b74b3fdc462698035234b9bb71dc4bfac94",
+  "SourceTree": "d7ed05034f1ef8bb50bc065d5c8e81945822440f",
+  "VerifiedEnvironment": "Windows x64 10.0.26300; SQL Server 2017 Developer 14.0.2150.2; .NET SDK 10.0.404; runtime 10.0.15; Node 26.13.1; Chrome 158.0.8127.108; Development synthetic SQL",
+  "IntegrationStart": "2026-12-06T10:25:23.0556758+00:00",
+  "IntegrationFinish": "2026-12-06T10:31:34.4582704+00:00",
+  "IntegrationResult": {
+    "total": 337,
+    "passed": 337,
+    "failed": 0,
+    "errors": 0,
+    "skipped": 0,
+    "not-run": 0
+  },
+  "ExplicitRestoreTestsPassed": [
+    "PreUpgradeBackupRestoresLegacySchemaAndWarehouseChecksum",
+    "PreCutoverBackupRestoresTenantAssignmentAndNullableSchema",
+    "RestoredSnapshotRequiresOfflineInvalidationBeforeReopeningTraffic",
+    "RestoredTenantSessionFamiliesRequireOfflineInvalidation"
+  ],
+  "OtherChecks": {
+    "dotnetSdk": 35,
+    "typescriptSdk": 32,
+    "web": 4,
+    "contractTooling": 6,
+    "browserNativeCutoverE2E": 2
+  },
+  "Receipts": {
+    "File": "local-sql2017.json",
+    "Count": 17,
+    "Sha256": "452eaae5fe7e8acff150f48c5ba22ac3c9d13161a1c6bc9e8e6591ff0f17b22f"
+  },
+  "Provenance": {
+    "File": "provenance.json",
+    "Sha256": "cfcfd285767c1fd1d193123276968083a46e6122d7ca06f5cb6f9ca60a639d30"
+  },
+  "CiStatus": "NOT_VERIFIED"
+}

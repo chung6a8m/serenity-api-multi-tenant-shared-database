@@ -42,7 +42,7 @@ internal static class ProofAuthentication
 
     internal static void AddProofAuthentication(this IServiceCollection services, ManagedAuthenticationKeys? managedKeys = null,
         bool enableProofClient = true, IReadOnlyDictionary<string, ManagedClientRegistration>? managedClients = null,
-        bool enableTenantProof = false)
+        bool enableTenantProof = false, bool enableWarehouseCutover = false)
     {
         managedKeys?.RegisterDataProtection(services);
         if (!enableProofClient)
@@ -80,7 +80,8 @@ internal static class ProofAuthentication
         services.AddScoped<IApiPrincipalAdapter, ApiPrincipalAdapter>();
         services.AddScoped<AccountSignInGate>();
         services.AddScoped<AccountSecurityStore>();
-        services.AddSingleton(provider => new TenantProof(provider.GetRequiredService<IDataProtectionProvider>(), enableTenantProof));
+        services.AddSingleton(provider => new TenantProof(provider.GetRequiredService<IDataProtectionProvider>(),
+            enableTenantProof, enableWarehouseCutover));
         services.AddScoped<TenantAuthority>();
         services.AddScoped(provider => provider.GetRequiredService<IHttpContextAccessor>().HttpContext?.Features.Get<ITenantContext>()
             ?? throw new InvalidOperationException("A validated tenant context is required."));
@@ -124,13 +125,16 @@ internal static class ProofAuthentication
             options.AddPolicy(TokenCorsPolicy, policy => policy
                 .WithOrigins(browserOrigin).WithMethods(HttpMethods.Post)
                 .WithHeaders(HeaderNames.Authorization, HeaderNames.ContentType));
+            string[] apiHeaders = enableTenantProof
+                ? [HeaderNames.Authorization, HeaderNames.ContentType, TenantProof.TenantHeader]
+                : [HeaderNames.Authorization, HeaderNames.ContentType];
             options.AddPolicy(WebProbeCorsPolicy, policy => policy
                 .WithOrigins(browserOrigin).WithMethods(HttpMethods.Post)
-                .WithHeaders(HeaderNames.Authorization, HeaderNames.ContentType)
+                .WithHeaders(apiHeaders)
                 .WithExposedHeaders(HeaderNames.WWWAuthenticate, HeaderNames.RetryAfter));
             options.AddPolicy(SessionCorsPolicy, policy => policy
                 .WithOrigins(browserOrigin).WithMethods(HttpMethods.Get, HttpMethods.Post)
-                .WithHeaders(HeaderNames.Authorization, HeaderNames.ContentType)
+                .WithHeaders(apiHeaders)
                 .WithExposedHeaders(HeaderNames.WWWAuthenticate, HeaderNames.RetryAfter));
         });
 

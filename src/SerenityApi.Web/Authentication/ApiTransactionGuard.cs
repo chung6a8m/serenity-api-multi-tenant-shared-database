@@ -7,7 +7,7 @@ namespace SerenityApi.Authentication;
 internal static class ApiTransactionGuard
 {
     internal static async Task EnsureAsync(IUnitOfWork unitOfWork, ClaimsPrincipal user, TimeProvider clock,
-        CancellationToken cancellationToken, TenantContext? tenant = null)
+        CancellationToken cancellationToken, TenantContext? tenant = null, bool lockTenantForAdministration = false)
     {
         var subject = user.GetClaim(Claims.Subject);
         if (user.Identity?.IsAuthenticated != true ||
@@ -65,6 +65,13 @@ internal static class ApiTransactionGuard
             if (expiresAt is null || tenant is null)
                 return expiresAt;
 
+            if (lockTenantForAdministration)
+            {
+                // Acquire the revision writer's lock before any tenant authority read in this transaction.
+                await SqlMapper.QueryAsync<int>(connection, """
+                    SELECT 1 FROM dbo.Tenants WITH (XLOCK, HOLDLOCK) WHERE TenantId = @tenantId;
+                    """, new { tenantId = tenant.TenantId }, cancellationToken: cancellationToken);
+            }
             var membership = await TenantAuthority.ReadAsync(connection, tenant.TenantId, userId, cancellationToken);
             return membership?.Version == authorityVersion ? expiresAt : null;
         });

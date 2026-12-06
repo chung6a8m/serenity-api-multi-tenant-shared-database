@@ -535,8 +535,11 @@ public sealed partial class TenantAuthorityTests(TenantProofFixture fixture) : I
 
 public sealed class TenantProofFixture : AuthenticationFixture
 {
+    internal bool WarehouseCutover { get; init; }
+
     protected override void ConfigureHost(IWebHostBuilder builder) =>
-        builder.UseSetting("Authentication:EnableTenantProof", "true");
+        builder.UseSetting("Authentication:EnableTenantProof", "true")
+            .UseSetting("Warehouse:EnableTenantCutover", WarehouseCutover ? "true" : "false");
 }
 
 internal sealed class PreTenantAuthorityFixture : ApiFixture

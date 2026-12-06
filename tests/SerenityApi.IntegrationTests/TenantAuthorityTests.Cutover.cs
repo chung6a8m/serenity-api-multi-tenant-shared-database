@@ -41,17 +41,17 @@ public sealed partial class TenantAuthorityTests
 
         await using var admin = new SqlConnection(new SqlConnectionStringBuilder(fresh.ConnectionString) { InitialCatalog = "master" }.ConnectionString);
         await admin.OpenAsync(Cancellation);
-        var onlineRejected = Record.Exception(() => BootstrapMigrations.Apply(host.Services, targetVersion: 20261206150000));
+        var onlineRejected = Record.Exception(() => BootstrapMigrations.ApplyTenantWarehouseCutover(host.Services));
         Assert.Equal(51130, Assert.IsType<SqlException>(onlineRejected?.InnerException).Number);
         await Sql(admin, $"ALTER DATABASE [{fresh.DatabaseName}] SET RESTRICTED_USER WITH ROLLBACK IMMEDIATE;");
         try
         {
-            var unassignedRejected = Record.Exception(() => BootstrapMigrations.Apply(host.Services, targetVersion: 20261206150000));
+            var unassignedRejected = Record.Exception(() => BootstrapMigrations.ApplyTenantWarehouseCutover(host.Services));
             Assert.Equal(51131, Assert.IsType<SqlException>(unassignedRejected?.InnerException).Number);
             await using var backfill = new SqlConnection(fresh.ConnectionString);
             await backfill.OpenAsync(Cancellation);
             await WarehouseTenantPreparationTests.BackfillCutoverFixtureAsync(fresh, backfill, a);
-            BootstrapMigrations.Apply(host.Services, targetVersion: 20261206150000);
+            BootstrapMigrations.ApplyTenantWarehouseCutover(host.Services);
         }
         finally
         {
@@ -60,6 +60,9 @@ public sealed partial class TenantAuthorityTests
 
         using var ready = await api.GetAsync("/health/ready", Cancellation);
         Assert.Equal(HttpStatusCode.OK, ready.StatusCode);
+        using var mismatchedHost = fresh.CreateClient();
+        using var readinessMismatch = await mismatchedHost.GetAsync("/health/ready", Cancellation);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, readinessMismatch.StatusCode);
         using var legacy = await PostWarehouse(api, sessionA.Access, "Create", package, legacyRoute: true);
         Assert.Equal(HttpStatusCode.NotFound, legacy.StatusCode);
         using var madeA = await PostWarehouse(api, sessionA.Access, "Create", package);
@@ -123,7 +126,8 @@ public sealed partial class TenantAuthorityTests
         using var deleted = await PostWarehouse(api, sessionA.Access, "Delete", new { EntityId = idA, Version = newVersion });
         Assert.Equal(HttpStatusCode.OK, deleted.StatusCode);
         RecordReceipt("warehouse-cutover", "http-sql", new { TenantA = a, TenantB = b, WarehouseA = idA, WarehouseB = idB,
-            Before = (int)before.StatusCode, Duplicate = (int)duplicate.StatusCode, CrossUpdate = (int)crossUpdate.StatusCode,
+            Before = (int)before.StatusCode, ReadinessMismatch = (int)readinessMismatch.StatusCode,
+            Duplicate = (int)duplicate.StatusCode, CrossUpdate = (int)crossUpdate.StatusCode,
             CrossDelete = (int)crossDelete.StatusCode, NullTenant = nullTenant.Number, WrongParent = wrongParent.Number,
             TenantChange = tenantChange.Number, ConcurrentUpdates = racingUpdates.Select(response => (int)response.StatusCode).ToArray() });
     }

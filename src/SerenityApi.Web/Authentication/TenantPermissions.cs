@@ -41,8 +41,14 @@ internal static class TenantPermissions
         {
             using var connection = connections.NewFor<WarehouseRow>();
             connection.SetCommandTimeout(WarehouseEndpoint.QueryTimeoutSeconds);
-            return SqlMapper.Query<string>(connection, EffectiveSql, new { tenantId = tenant.TenantId, userId = tenant.UserId })
-                .Contains(permission, StringComparer.Ordinal);
+            using var unitOfWork = new UnitOfWork(connection);
+            var activeTenant = SqlMapper.Query<int>(connection, """
+                SELECT 1 FROM dbo.Tenants WITH (HOLDLOCK) WHERE TenantId = @tenantId AND IsActive = 1;
+                """, new { tenantId = tenant.TenantId }).Any();
+            var allowed = activeTenant && SqlMapper.Query<string>(connection, EffectiveSql,
+                new { tenantId = tenant.TenantId, userId = tenant.UserId }).Contains(permission, StringComparer.Ordinal);
+            unitOfWork.Commit();
+            return allowed;
         }
         catch (Exception exception) when (SecurityAuthorityUnavailableException.IsSqlFailure(exception))
         {

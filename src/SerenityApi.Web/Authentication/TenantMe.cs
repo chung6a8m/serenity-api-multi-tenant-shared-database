@@ -7,7 +7,7 @@ internal static class TenantMe
 {
     internal const string Path = "/api/v2/me";
 
-    internal static async Task<IResult> GetAsync(ClaimsPrincipal user, ITenantContext tenant, TenantAuthority authority, IConfiguration configuration,
+    internal static async Task<IResult> GetAsync(ClaimsPrincipal user, ITenantContext tenant, TenantAuthority authority, TenantProof tenantProof,
         CancellationToken cancellationToken)
     {
         var subject = user.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -20,7 +20,7 @@ internal static class TenantMe
         if (active is null || active.Version != validated.AuthorityVersion)
             return Results.Challenge(authenticationSchemes: [ApiBearerAuthenticationHandler.SchemeName]);
 
-        var operations = OperationsFor(permissions, configuration.GetValue<bool>(TenantWarehouseCutover.Setting));
+        var operations = OperationsFor(permissions, tenantProof.WarehouseCutoverEnabled);
 
         return Results.Json(new Profile(subject!, active.DisplayName, active.TenantId, active.TenantRevision,
             active.MembershipRevision, active.PermissionRevision, memberships.Select(membership => new TenantOption(membership.TenantId, membership.Name)).ToArray(),

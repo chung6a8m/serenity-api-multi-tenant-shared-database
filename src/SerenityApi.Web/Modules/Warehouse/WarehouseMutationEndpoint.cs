@@ -47,7 +47,11 @@ public abstract class WarehouseMutationEndpoint : ServiceEndpoint
         unitOfWork.Connection.SetCommandTimeout(WarehouseEndpoint.QueryTimeoutSeconds);
         await ApiTransactionGuard.EnsureAsync(unitOfWork, User, clock, cancellationToken, tenant);
         if (tenant is null)
+        {
+            if (await TenantWarehouseCutover.RequiresTenantWritesAsync(unitOfWork.Connection, cancellationToken))
+                throw new SecurityAuthorityUnavailableException(new InvalidOperationException("Warehouse requires the tenant cutover profile."));
             return;
+        }
 
         await TenantPermissions.RequireAsync(unitOfWork.Connection, tenant, WarehousePermissionKeys.Read, cancellationToken);
         await TenantPermissions.RequireAsync(unitOfWork.Connection, tenant, permission, cancellationToken);

@@ -70,7 +70,7 @@ public sealed class TenantAdministrationEndpoint(ITenantContext tenant, TimeProv
         if (string.IsNullOrEmpty(name) || name.Length > 100 || name.Any(char.IsControl))
             throw InvalidRequest();
 
-        var connection = await AuthorizeAsync(unitOfWork, cancellationToken);
+        var connection = await AuthorizeAsync(unitOfWork, cancellationToken, mutation: true);
         var roleId = Guid.NewGuid();
         try
         {
@@ -94,7 +94,7 @@ public sealed class TenantAdministrationEndpoint(ITenantContext tenant, TimeProv
         if (keys.Length > 4 || keys.Any(key => !TenantPermissions.IsDelegable(key)) || keys.Distinct(StringComparer.Ordinal).Count() != keys.Length)
             throw InvalidRequest();
 
-        var connection = await AuthorizeAsync(unitOfWork, cancellationToken);
+        var connection = await AuthorizeAsync(unitOfWork, cancellationToken, mutation: true);
         await EnsureRoleAsync(connection, request.RoleId, cancellationToken);
         var tenantId = tenant.TenantId;
         var roleId = request.RoleId;
@@ -114,7 +114,7 @@ public sealed class TenantAdministrationEndpoint(ITenantContext tenant, TimeProv
         if (roles.Length > 128 || roles.Contains(Guid.Empty) || roles.Distinct().Count() != roles.Length)
             throw InvalidRequest();
 
-        var connection = await AuthorizeAsync(unitOfWork, cancellationToken);
+        var connection = await AuthorizeAsync(unitOfWork, cancellationToken, mutation: true);
         await EnsureMemberAsync(connection, request.UserId, activeRequired: true, cancellationToken);
         var tenantId = tenant.TenantId;
         var userId = request.UserId;
@@ -137,7 +137,7 @@ public sealed class TenantAdministrationEndpoint(ITenantContext tenant, TimeProv
             permissions.Select(permission => permission.PermissionKey).Distinct(StringComparer.Ordinal).Count() != permissions.Length)
             throw InvalidRequest();
 
-        var connection = await AuthorizeAsync(unitOfWork, cancellationToken);
+        var connection = await AuthorizeAsync(unitOfWork, cancellationToken, mutation: true);
         await EnsureMemberAsync(connection, request.UserId, activeRequired: true, cancellationToken);
         var tenantId = tenant.TenantId;
         var userId = request.UserId;
@@ -155,7 +155,7 @@ public sealed class TenantAdministrationEndpoint(ITenantContext tenant, TimeProv
     public async Task<ActionResult<ServiceResponse>> SetMemberActive(IUnitOfWork unitOfWork, TenantMemberActiveSet request, CancellationToken cancellationToken)
     {
         var active = request.IsActive ?? throw InvalidRequest();
-        var connection = await AuthorizeAsync(unitOfWork, cancellationToken);
+        var connection = await AuthorizeAsync(unitOfWork, cancellationToken, mutation: true);
         await EnsureMemberAsync(connection, request.UserId, activeRequired: false, cancellationToken);
         var tenantId = tenant.TenantId;
         var userId = request.UserId;
@@ -171,14 +171,14 @@ public sealed class TenantAdministrationEndpoint(ITenantContext tenant, TimeProv
         return ConfirmCommit(unitOfWork, new ServiceResponse());
     }
 
-    private async Task<IDbConnection> AuthorizeAsync(IUnitOfWork unitOfWork, CancellationToken cancellationToken)
+    private async Task<IDbConnection> AuthorizeAsync(IUnitOfWork unitOfWork, CancellationToken cancellationToken, bool mutation = false)
     {
         if (tenant is not TenantContext validated)
             throw new ValidationError("NotLoggedIn", null, "A valid bearer token is required.");
 
         var connection = unitOfWork.Connection;
         connection.SetCommandTimeout(5);
-        await ApiTransactionGuard.EnsureAsync(unitOfWork, User, clock, cancellationToken, validated);
+        await ApiTransactionGuard.EnsureAsync(unitOfWork, User, clock, cancellationToken, validated, lockTenantForAdministration: mutation);
         await TenantPermissions.RequireAsync(connection, tenant, TenantPermissions.Admin, cancellationToken);
         return connection;
     }

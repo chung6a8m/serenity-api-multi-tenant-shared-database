@@ -5,7 +5,6 @@ using Serenity.Extensions;
 using Serenity.Extensions.DependencyInjection;
 using SerenityApi.Authentication;
 using SerenityApi.Initialization;
-using SerenityApi.Migrations.DefaultDB;
 using SerenityApi.Warehouse;
 using System.Data.Common;
 
@@ -69,14 +68,16 @@ public partial class Program
             builder.Logging.AddFilter("OpenIddict", LogLevel.None);
             builder.Logging.AddFilter("Microsoft.IdentityModel", LogLevel.None);
             builder.Services.AddSingleton<OperationsHealth>();
-            builder.Services.AddProofAuthentication(managedKeys, proofEnabled, managedClients, tenantProofEnabled);
+            builder.Services.AddProofAuthentication(managedKeys, proofEnabled, managedClients, tenantProofEnabled, warehouseCutoverEnabled);
         }
 
         await using var app = builder.Build();
         if (migrate)
         {
-            BootstrapMigrations.Apply(app.Services,
-                migrateTenantWarehouse ? DefaultDB_20261206_1500_WarehouseTenantCutover.Version : null);
+            if (migrateTenantWarehouse)
+                BootstrapMigrations.ApplyTenantWarehouseCutover(app.Services);
+            else
+                BootstrapMigrations.Apply(app.Services);
             if (authenticationEnabled)
                 await AuthenticationMigration.ApplyAsync(app.Services, seedProofClients: proofEnabled);
             return;
@@ -184,7 +185,7 @@ public partial class Program
             app.MapGet("/health/ready", async (HttpContext context, OperationsHealth health) =>
             {
                 var ready = await health.DatabaseReadyAsync(proofEnabled || administrationEnabled,
-                    proofEnabled || administrationWritesEnabled, tenantProofEnabled, context.RequestAborted);
+                    proofEnabled || administrationWritesEnabled, tenantProofEnabled, warehouseCutoverEnabled, context.RequestAborted);
                 if (ready && managedKeys is not null)
                     ready = health.KeysReady(managedKeys, app.Services);
                 if (ready && managedEnabled)
