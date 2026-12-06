@@ -47,15 +47,23 @@ public static class AuthenticationMigration
                     Resources = { TenantProof.Audience }
                 }, cancellationToken);
             }
-            if (await applications.FindByClientIdAsync(TenantProof.ClientId, cancellationToken) is null)
+            (string Id, string Redirect, string Type)[] tenantClients =
+            [
+                (TenantProof.ClientId, ProofAuthentication.RedirectUri, ApplicationTypes.Web),
+                (TenantProof.WebClientId, ProofAuthentication.WebProbeRedirectUri, ApplicationTypes.Web),
+                (TenantProof.NativeClientId, ProofAuthentication.DotNetProbeRedirectUri, ApplicationTypes.Native)
+            ];
+            foreach (var tenantClient in tenantClients)
             {
+                if (await applications.FindByClientIdAsync(tenantClient.Id, cancellationToken) is not null)
+                    continue;
                 await applications.CreateAsync(new OpenIddictApplicationDescriptor
                 {
-                    ApplicationType = ApplicationTypes.Web,
-                    ClientId = TenantProof.ClientId,
+                    ApplicationType = tenantClient.Type,
+                    ClientId = tenantClient.Id,
                     ClientType = ClientTypes.Public,
-                    DisplayName = "MTSD tenant authority proof",
-                    RedirectUris = { new Uri(ProofAuthentication.RedirectUri) },
+                    DisplayName = tenantClient.Id,
+                    RedirectUris = { new Uri(tenantClient.Redirect) },
                     Permissions =
                     {
                         Permissions.Endpoints.Authorization, Permissions.Endpoints.Token,

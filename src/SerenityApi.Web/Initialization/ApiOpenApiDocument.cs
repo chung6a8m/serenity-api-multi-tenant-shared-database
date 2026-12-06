@@ -12,7 +12,7 @@ using System.Text.Json.Nodes;
 
 namespace SerenityApi.Initialization;
 
-internal static class ApiOpenApiDocument
+internal static partial class ApiOpenApiDocument
 {
     private sealed record Operation(string Id, string Response, bool SafeToReplay,
         string? Request = null, bool CanReturnNotFound = false, bool Warehouse = false, Type? BodyType = null,
@@ -244,6 +244,12 @@ internal static class ApiOpenApiDocument
         if (operation.Conflict is not null)
             responses[409] = operation.Conflict;
 
+        return DescribeOperation(operation, responses, required.Scopes, required.Permissions);
+    }
+
+    private static JsonObject DescribeOperation(Operation operation, SortedDictionary<int, string> responses,
+        string[] scopes, string[] permissions)
+    {
         var responseObjects = new JsonObject();
         foreach (var (status, description) in responses)
         {
@@ -290,10 +296,10 @@ internal static class ApiOpenApiDocument
         };
         if (operation.Request is not null)
             result["requestBody"] = new JsonObject { ["required"] = true, ["content"] = JsonContent(operation.Request) };
-        if (required.Scopes.Length > 0)
-            result["x-required-scopes"] = new JsonArray(required.Scopes.Select(scope => (JsonNode?)JsonValue.Create(scope)).ToArray());
-        if (required.Permissions.Length > 0)
-            result["x-required-permissions"] = new JsonArray(required.Permissions
+        if (scopes.Length > 0)
+            result["x-required-scopes"] = new JsonArray(scopes.Select(scope => (JsonNode?)JsonValue.Create(scope)).ToArray());
+        if (permissions.Length > 0)
+            result["x-required-permissions"] = new JsonArray(permissions
                 .Select(permission => (JsonNode?)JsonValue.Create(permission)).ToArray());
         return result;
     }

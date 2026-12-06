@@ -11,6 +11,10 @@ public sealed class TenantProof(IDataProtectionProvider protection, bool enabled
 {
     internal const string EnabledSetting = "Authentication:EnableTenantProof";
     internal const string ClientId = "mtsd-tenant-proof";
+    internal const string WebClientId = "mtsd-tenant-web";
+    internal const string NativeClientId = "mtsd-tenant-native";
+
+    internal static bool IsClient(string? clientId) => clientId is ClientId or WebClientId or NativeClientId;
     internal const string Scope = "tenant.context";
     internal const string Audience = "tenant-context-proof";
     internal const string TenantIdClaim = "tenant_id";

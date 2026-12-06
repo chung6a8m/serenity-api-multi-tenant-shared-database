@@ -18,6 +18,8 @@
   ],
   "exports": {
     "./generated": "./dist/generated.js",
+    "./tenant-generated": "./dist/tenant-generated.js",
+    "./tenant-context": "./dist/tenant-context.js",
     "./transport": "./dist/transport.js",
     "./client-profile": "./dist/client-profile.js",
     "./refresh-session": "./dist/refresh-session.js",

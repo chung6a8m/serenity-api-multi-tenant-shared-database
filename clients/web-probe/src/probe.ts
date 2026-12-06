@@ -1,15 +1,17 @@
 import * as oauth from 'oauth4webapi';
 import { createClientProfile, type ClientProfile, type ClientProfileSettings } from '../../typescript-sdk/src/client-profile.js';
 import { ApiClient, type WarehouseRow } from '../../typescript-sdk/src/generated.js';
+import { ApiClient as TenantApiClient } from '../../typescript-sdk/src/tenant-generated.js';
+import { normalizeTenantId, readTenantProfile } from '../../typescript-sdk/src/tenant-context.js';
 import { RefreshSession, ReauthenticationRequired } from '../../typescript-sdk/src/refresh-session.js';
 import { ApiError, ApiTransport } from '../../typescript-sdk/src/transport.js';
 import { openWarehouse } from './warehouse.js';
 import type { WarehouseContinuation } from './warehouse-draft.js';
 
 type Mode = 'reader' | 'denied';
-type SignInMode = Mode | 'warehouse';
+type SignInMode = Mode | 'warehouse' | 'tenant';
 type Transaction = { mode: SignInMode; state: string; verifier: string; expires: number;
-  continuation?: WarehouseContinuation; redirectUri: string; scopes: string };
+  continuation?: WarehouseContinuation; redirectUri: string; scopes: string; tenantId?: string };
 
 function transactionStorageKey(profile: ClientProfile) {
   return 'sapi-oauth:' + profile.sessionPartition('authorization');
@@ -26,12 +28,12 @@ function assert(condition: unknown): asserts condition {
 }
 
 async function authorize(server: oauth.AuthorizationServer, profile: ClientProfile, mode: SignInMode, forceLogin = false,
-  continuation?: WarehouseContinuation) {
+  continuation?: WarehouseContinuation, tenantId?: string) {
   const state = oauth.generateRandomState();
   const verifier = oauth.generateRandomCodeVerifier();
   const scopes = profile.scopes.join(' ');
   const transaction: Transaction = { mode, state, verifier, expires: Date.now() + 5 * 60 * 1000, continuation,
-    redirectUri: profile.redirectUri, scopes };
+    redirectUri: profile.redirectUri, scopes, tenantId };
   const url = new URL(server.authorization_endpoint!);
   url.search = new URLSearchParams({
     client_id: profile.clientId,
@@ -43,6 +45,7 @@ async function authorize(server: oauth.AuthorizationServer, profile: ClientProfi
     code_challenge_method: 'S256',
   }).toString();
   if (forceLogin) url.searchParams.set('prompt', 'login');
+  if (tenantId) url.searchParams.set('tenant_id', normalizeTenantId(tenantId));
   sessionStorage.setItem(transactionStorageKey(profile), JSON.stringify(transaction));
   location.assign(url);
 }
@@ -133,7 +136,7 @@ async function run() {
   if (current.search) history.replaceState(null, '', current.pathname);
   const config = await fetch('/config.json', { cache: 'no-store' });
   assert(config.ok);
-  const settings = await config.json() as ClientProfileSettings & { developmentLoopback: boolean };
+  const settings = await config.json() as ClientProfileSettings & { developmentLoopback: boolean; tenantProof?: boolean };
   const profile = createClientProfile(settings, settings.developmentLoopback);
   const authority = profile.authority;
   const callback = new URL(profile.redirectUri);
@@ -158,14 +161,23 @@ async function run() {
       authorize(server, forMode(mode), mode, forceLogin).catch(fail).finally(() => { button.disabled = false; });
     });
   }
-  startSignIn('warehouse-sign-in', 'warehouse');
-  startSignIn('warehouse-switch', 'warehouse', true);
-  startSignIn('reader', 'reader');
-  startSignIn('denied', 'denied');
+  const tenantActions = document.querySelector<HTMLElement>('#tenant-actions')!;
+  if (settings.tenantProof) {
+    const input = document.querySelector<HTMLInputElement>('#tenant-id')!;
+    document.querySelector('#tenant-sign-in')!.addEventListener('click', () => {
+      stage = 'tenant authorization';
+      authorize(server, profile, 'tenant', false, undefined, input.value.trim()).catch(fail);
+    });
+  } else {
+    startSignIn('warehouse-sign-in', 'warehouse');
+    startSignIn('warehouse-switch', 'warehouse', true);
+    startSignIn('reader', 'reader');
+    startSignIn('denied', 'denied');
+  }
 
   if (current.pathname !== callback.pathname) {
     sessionStorage.removeItem(transactionKey);
-    actions.hidden = false;
+    (settings.tenantProof ? tenantActions : actions).hidden = false;
     result.textContent = '';
     return;
   }
@@ -174,8 +186,8 @@ async function run() {
   const entry = sessionStorage.getItem(transactionKey);
   sessionStorage.removeItem(transactionKey);
   assert(entry);
-  const { mode, state, verifier, expires, continuation, redirectUri, scopes } = JSON.parse(entry) as Transaction;
-  assert((mode === 'reader' || mode === 'denied' || mode === 'warehouse') && typeof state === 'string' &&
+  const { mode, state, verifier, expires, continuation, redirectUri, scopes, tenantId } = JSON.parse(entry) as Transaction;
+  assert((settings.tenantProof ? mode === 'tenant' && !!tenantId : mode === 'reader' || mode === 'denied' || mode === 'warehouse') && typeof state === 'string' &&
     typeof verifier === 'string' && Date.now() < expires && redirectUri === profile.redirectUri &&
     scopes === forMode(mode).scopes.join(' '));
   const parameters = oauth.validateAuthResponse(server, client, current, state);
@@ -189,6 +201,41 @@ async function run() {
     return tokenSet(await oauth.processRefreshTokenResponse(server, client, response));
   });
   window.addEventListener('pagehide', () => session.clear(), { once: true });
+  if (mode === 'tenant') {
+    const api = new TenantApiClient(new ApiTransport(authority, session.getAccessToken));
+    const timeout = () => AbortSignal.timeout(10_000);
+    stage = 'tenant profile';
+    const active = await readTenantProfile(api, tenantId!, timeout());
+    const choices = document.querySelector<HTMLSelectElement>('#tenant-options')!;
+    for (const tenant of active.Tenants)
+      choices.add(new Option(tenant.Name, tenant.TenantId, false, tenant.TenantId === active.ActiveTenantId));
+
+    stage = 'tenant Warehouse lookup';
+    const warehouses = document.querySelector<HTMLUListElement>('#tenant-warehouses')!;
+    const canLookup = active.Operations.includes('Warehouse.Lookup');
+    if (canLookup) {
+      for (const warehouse of (await api.warehouseLookup({}, timeout())).Entities) {
+        const item = document.createElement('li');
+        item.textContent = warehouse.Name;
+        warehouses.append(item);
+      }
+    }
+    const draft = document.querySelector<HTMLTextAreaElement>('#tenant-draft')!;
+    const switchButton = document.querySelector<HTMLButtonElement>('#tenant-switch')!;
+    switchButton.addEventListener('click', () => {
+      switchButton.disabled = true;
+      session.clear();
+      draft.value = '';
+      warehouses.replaceChildren();
+      stage = 'tenant authorization';
+      authorize(server, profile, 'tenant', false, undefined, choices.value).catch(fail);
+    });
+    draft.value = '';
+    document.querySelector<HTMLElement>('#tenant-workspace')!.hidden = false;
+    document.querySelector<HTMLElement>('#restart')!.hidden = false;
+    result.textContent = `Active tenant ${active.ActiveTenantId}. ${canLookup ? 'Warehouse lookup loaded.' : 'Warehouse access unavailable.'}`;
+    return;
+  }
   const api = new ApiClient(new ApiTransport(authority, session.getAccessToken));
   if (mode === 'warehouse') {
     history.replaceState(null, '', '/');

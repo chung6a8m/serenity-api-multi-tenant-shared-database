@@ -27,6 +27,16 @@
       <button id="reader" type="button">Check Warehouse reads</button>
       <button id="denied" type="button">Check access denial</button>
     </section>
+    <section id="tenant-actions" aria-label="Tenant sign-in" hidden>
+      <label class="input">Tenant ID <input id="tenant-id" autocomplete="off" spellcheck="false"></label>
+      <button id="tenant-sign-in" type="button">Sign in to tenant</button>
+    </section>
+    <section id="tenant-workspace" aria-label="Tenant workspace" hidden>
+      <label class="input">Tenant <select id="tenant-options"></select></label>
+      <button id="tenant-switch" type="button">Switch tenant</button>
+      <ul id="tenant-warehouses" aria-label="Warehouses"></ul>
+      <label class="input">Draft note <textarea id="tenant-draft"></textarea></label>
+    </section>
     <p id="result" role="status">Loading configuration…</p>
     <button id="profile-retry" type="button" hidden>Retry loading profile</button>
     <button id="refresh" type="button" hidden>Refresh session and check Warehouse</button>

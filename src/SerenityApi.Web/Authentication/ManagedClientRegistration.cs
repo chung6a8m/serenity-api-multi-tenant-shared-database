@@ -69,7 +69,9 @@ internal sealed record ManagedClientRegistration(string ClientId, string Display
             id.Equals(ProofAuthentication.ClientId, StringComparison.OrdinalIgnoreCase) ||
             id.Equals(ProofAuthentication.WebProbeClientId, StringComparison.OrdinalIgnoreCase) ||
             id.Equals(ProofAuthentication.DotNetProbeClientId, StringComparison.OrdinalIgnoreCase) ||
-            id.Equals(TenantProof.ClientId, StringComparison.OrdinalIgnoreCase))
+            id.Equals(TenantProof.ClientId, StringComparison.OrdinalIgnoreCase) ||
+            id.Equals(TenantProof.WebClientId, StringComparison.OrdinalIgnoreCase) ||
+            id.Equals(TenantProof.NativeClientId, StringComparison.OrdinalIgnoreCase))
             throw InvalidManifest();
         return id;
     }

@@ -18,6 +18,7 @@ const clientId = process.env.SAPI_PROBE_CLIENT_ID;
 const configuredRedirect = process.env.SAPI_PROBE_REDIRECT_URI;
 const configuredScopes = process.env.SAPI_PROBE_SCOPES;
 const managed = [clientId, configuredRedirect, configuredScopes].some(value => value !== undefined);
+const tenantProof = !managed && process.env.SAPI_PROBE_TENANT_MODE === '1';
 let redirect;
 let tls;
 try {
@@ -36,9 +37,9 @@ try {
   process.exit(2);
 }
 const origin = redirect.origin;
-const settings = { authority, clientId: clientId ?? 'sapi-web-probe', redirectUri: redirect.href,
-  scopes: configuredScopes?.trim().split(/ +/) ?? ['warehouse.read', 'warehouse.write', 'offline_access'],
-  developmentLoopback: !managed };
+const settings = { authority, clientId: clientId ?? (tenantProof ? 'mtsd-tenant-web' : 'sapi-web-probe'), redirectUri: redirect.href,
+  scopes: configuredScopes?.trim().split(/ +/) ?? (tenantProof ? ['tenant.context', 'offline_access'] : ['warehouse.read', 'warehouse.write', 'offline_access']),
+  developmentLoopback: !managed, tenantProof };
 const files = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   [redirect.pathname, ['index.html', 'text/html; charset=utf-8']],
@@ -47,6 +48,8 @@ const files = new Map([
   ['/warehouse-draft.js', ['dist/web-probe/src/warehouse-draft.js', 'text/javascript']],
   ['/typescript-sdk/src/client-profile.js', ['dist/typescript-sdk/src/client-profile.js', 'text/javascript']],
   ['/typescript-sdk/src/generated.js', ['dist/typescript-sdk/src/generated.js', 'text/javascript']],
+  ['/typescript-sdk/src/tenant-generated.js', ['dist/typescript-sdk/src/tenant-generated.js', 'text/javascript']],
+  ['/typescript-sdk/src/tenant-context.js', ['dist/typescript-sdk/src/tenant-context.js', 'text/javascript']],
   ['/typescript-sdk/src/refresh-session.js', ['dist/typescript-sdk/src/refresh-session.js', 'text/javascript']],
   ['/typescript-sdk/src/transport.js', ['dist/typescript-sdk/src/transport.js', 'text/javascript']],
   ['/oauth4webapi.js', ['node_modules/oauth4webapi/build/index.js', 'text/javascript']],

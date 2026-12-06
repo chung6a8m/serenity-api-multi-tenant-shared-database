@@ -6,6 +6,11 @@ const outputs = {
   typescript: new URL('../clients/typescript-sdk/src/generated.ts', import.meta.url),
   dotnet: new URL('../clients/dotnet-sdk/Generated.cs', import.meta.url)
 };
+const tenantContract = new URL('../docs/contracts/api-v2.openapi.json', import.meta.url);
+const tenantOutputs = {
+  typescript: new URL('../clients/typescript-sdk/src/tenant-generated.ts', import.meta.url),
+  dotnet: new URL('../clients/dotnet-sdk/TenantGenerated.cs', import.meta.url)
+};
 const annotations = new Set(['description', 'title', 'example', 'examples', 'externalDocs']);
 const namedChildren = new Set(['properties', 'schemas', 'securitySchemes', 'headers', 'responses', 'content', 'paths', '$defs']);
 const identifier = /^[A-Za-z][A-Za-z0-9_]*$/;
@@ -144,8 +149,12 @@ function collectResponseEncodings(response, schemas) {
 
 function operations(document) {
   const names = new Set();
+  const tenant = document.info.version.startsWith('2.');
+  const prefix = tenant ? '/api/v2/' : '/api/v1/';
   return Object.entries(document.paths).flatMap(([path, methods]) => Object.entries(methods).map(([method, operation]) => {
-    if (!httpMethods.has(method) || !path.startsWith('/api/v1/') || path.includes('{') || operation.parameters?.length)
+    const unsupportedParameters = operation.parameters?.some(parameter => !tenant || parameter.in !== 'header' ||
+      parameter.name !== 'X-Tenant-Id' || parameter.required !== false || parameter.schema?.format !== 'uuid');
+    if (!httpMethods.has(method) || !path.startsWith(prefix) || path.includes('{') || unsupportedParameters)
       throw new Error('Unsupported operation or parameters: ' + method + ' ' + path);
     const name = assertIdentifier(operation.operationId);
     if (names.has(name)) throw new Error('Duplicate operation ID: ' + name);
@@ -298,12 +307,13 @@ function main(args) {
     }
     return;
   }
-  if (!['generate', 'check'].includes(mode) || second)
-    throw new Error('Usage: node scripts/api-contract.mjs generate|check [contract.json] or compare BASE.json CANDIDATE.json [TRANSITIONS.json]');
-  const bytes = readFileSync(first ?? defaultContract);
-  const generated = generate(JSON.parse(bytes), bytes);
-  for (const [kind, path] of Object.entries(outputs)) {
-    if (mode === 'generate') writeFileSync(path, generated[kind]);
+  if (!['generate', 'check', 'generate-v2', 'check-v2'].includes(mode) || second)
+    throw new Error('Usage: node scripts/api-contract.mjs generate|check|generate-v2|check-v2 [contract.json] or compare BASE.json CANDIDATE.json [TRANSITIONS.json]');
+  const tenant = mode.endsWith('-v2');
+  const bytes = readFileSync(first ?? (tenant ? tenantContract : defaultContract));
+  const generated = generate(JSON.parse(bytes), bytes, tenant ? { dotnetNamespace: 'SerenityApi.Sdk.Tenant' } : undefined);
+  for (const [kind, path] of Object.entries(tenant ? tenantOutputs : outputs)) {
+    if (mode.startsWith('generate')) writeFileSync(path, generated[kind]);
     else if (readFileSync(path, 'utf8').replaceAll('\r\n', '\n') !== generated[kind]) {
       console.error('Generated SDK is stale: ' + path.pathname);
       process.exitCode = 1;

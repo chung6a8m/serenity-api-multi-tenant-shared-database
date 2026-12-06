@@ -30,7 +30,7 @@ internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider 
 
         var clientId = request.ClientId;
         if (!TenantProof.TryReadTenant(principal, out var tenantId) ||
-            tenantId.HasValue != (clientId == TenantProof.ClientId) || (tenantId.HasValue && !tenantProof.Enabled))
+            tenantId.HasValue != (TenantProof.IsClient(clientId)) || (tenantId.HasValue && !tenantProof.Enabled))
         {
             context.Reject(Errors.InvalidToken);
             return;

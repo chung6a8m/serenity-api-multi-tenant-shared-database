@@ -1,0 +1,67 @@
+[
+  {
+    "Scenario": "tenant-contract-profile",
+    "Kind": "http",
+    "Observed": {
+      "StatusCode": 200,
+      "Body": {
+        "Subject": "17",
+        "DisplayName": "sapi-tenant-a-562ebbcf398547d2bdd2746b52e06aaa",
+        "ActiveTenantId": "9475b434-8b09-4cf0-a052-d85fcb8408d2",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "PermissionRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "9475b434-8b09-4cf0-a052-d85fcb8408d2",
+            "Name": "Tenant A"
+          }
+        ],
+        "Permissions": [],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "proof": "web",
+    "browser": "158.0.8127.108",
+    "tenantA": "7705d336-a0ee-40f9-a904-28dc700798eb",
+    "tenantB": "9050ecf5-168e-44eb-836c-86abecfe0430",
+    "warehouseCounts": [
+      1,
+      2
+    ],
+    "draftCleared": true,
+    "wire": [
+      [
+        "/api/v2/me",
+        200
+      ],
+      [
+        "/api/v2/Warehouse/Lookup",
+        200
+      ],
+      [
+        "/api/v2/me",
+        200
+      ],
+      [
+        "/api/v2/Warehouse/Lookup",
+        200
+      ]
+    ]
+  },
+  {
+    "proof": "native",
+    "tenantA": "7705d336-a0ee-40f9-a904-28dc700798eb",
+    "tenantB": "9050ecf5-168e-44eb-836c-86abecfe0430",
+    "warehouseCounts": [
+      1,
+      2
+    ],
+    "pkce": "S256"
+  }
+]
