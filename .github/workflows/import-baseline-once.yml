@@ -1,0 +1,49 @@
+name: Import pinned serenity-api baseline (one time)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/import-baseline-once.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: import-serenity-api-baseline
+  cancel-in-progress: false
+
+jobs:
+  import:
+    name: Import pinned source snapshot into review branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+          fetch-depth: 1
+
+      - name: Import pinned baseline without changing source repository
+        shell: bash
+        env:
+          SOURCE_REPO: https://github.com/chung6a8m/serenity-api.git
+          SOURCE_SHA: 288a1c714e9f9d206705ef6227654c017e6a33fd
+          IMPORT_BRANCH: bootstrap/import-serenity-api-288a1c7
+        run: |
+          set -euo pipefail
+          SOURCE_DIR="$(mktemp -d)"
+          git init -q "$SOURCE_DIR"
+          git -C "$SOURCE_DIR" remote add origin "$SOURCE_REPO"
+          git -C "$SOURCE_DIR" fetch --no-tags --depth=1 origin "$SOURCE_SHA"
+          actual="$(git -C "$SOURCE_DIR" rev-parse FETCH_HEAD)"
+          test "$actual" = "$SOURCE_SHA"
+          git switch -c "$IMPORT_BRANCH"
+          git -C "$SOURCE_DIR" archive --format=tar "$SOURCE_SHA" | tar -xf - -C "$GITHUB_WORKSPACE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && { echo 'No baseline changes to commit'; exit 0; }
+          git commit -m "chore: import serenity-api baseline at $SOURCE_SHA"
+          git push --set-upstream origin "$IMPORT_BRANCH"
+          echo "Imported source $SOURCE_SHA into branch $IMPORT_BRANCH"
