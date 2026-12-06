@@ -212,11 +212,12 @@ public partial class Program
                 Results.Json(new { tenant.TenantId, tenant.UserId }, JSON.Defaults.Strict))
                 .WithMetadata(new TenantProof.TenantProofEndpoint())
                 .RequireAuthorization(TenantProof.Policy)
+                .RequireCors(ProofAuthentication.TenantReadCorsPolicy)
                 .ExcludeFromDescription();
             app.MapGet(TenantMe.Path, TenantMe.GetAsync)
                 .WithMetadata(new TenantProof.TenantProofEndpoint())
                 .RequireAuthorization(TenantProof.Policy)
-                .RequireCors(ProofAuthentication.SessionCorsPolicy)
+                .RequireCors(ProofAuthentication.TenantReadCorsPolicy)
                 .ExcludeFromDescription();
             app.MapGet("/openapi/api-v2.json", () =>
                 Results.Text(ApiOpenApiDocument.BuildTenantJson(app, warehouseCutoverEnabled), "application/json"));

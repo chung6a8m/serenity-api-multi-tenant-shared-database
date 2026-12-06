@@ -38,6 +38,11 @@ public sealed partial class TenantAuthorityTests
             INSERT dbo.TenantUserRoles (TenantId, UserId, RoleId) VALUES (@b, @both, @role);
             """, new("@a", a), new("@b", b), new("@admin", aOnly.Id), new("@both", both.Id), new("@role", foreignRole));
 
+        var initialA = await ReadProfileRevisions(sql, a, both.Id);
+        var initialB = await ReadProfileRevisions(sql, b, both.Id);
+        await AssertWarehousePermission(api, bothA.Access, initialA);
+        await AssertTenantB();
+
         using var foreign = await PostTenantAdministration(api, adminA.Access, "Membership/SetRoles",
             new { UserId = both.Id, RoleIds = new[] { foreignRole } });
         Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
@@ -66,17 +71,34 @@ public sealed partial class TenantAuthorityTests
         using var assigned = await PostTenantAdministration(api, adminA.Access, "Membership/SetRoles",
             new { UserId = both.Id, RoleIds = new[] { roleA } });
         Assert.Equal(HttpStatusCode.OK, assigned.StatusCode);
-        await AssertWarehousePermission(api, bothA.Access, granted: true);
-        await AssertWarehousePermission(api, bothB.Access, granted: false);
-        using var profileB = await GetTenantProfile(api, bothB.Access);
-        using var bodyB = await ReadJson(profileB);
-        Assert.Equal("Warehouse:Update", Assert.Single(bodyB.RootElement.GetProperty("Permissions").EnumerateArray()).GetString());
+        var afterGrant = await ReadProfileRevisions(sql, a, both.Id);
+        Assert.Equal(initialA with { Permission = initialA.Permission + 3 }, afterGrant);
+        await AssertWarehousePermission(api, bothA.Access, afterGrant, "Warehouse:Read");
+        await AssertTenantB();
 
         using var directDeny = await PostTenantAdministration(api, adminA.Access, "Membership/SetPermissions",
             new { UserId = both.Id, Permissions = new[] { new { PermissionKey = "Warehouse:Read", Granted = false } } });
         Assert.Equal(HttpStatusCode.OK, directDeny.StatusCode);
-        await AssertWarehousePermission(api, bothA.Access, granted: false);
-        await AssertWarehousePermission(api, bothB.Access, granted: false);
+        var afterDeny = await ReadProfileRevisions(sql, a, both.Id);
+        Assert.Equal(afterGrant with { Permission = afterGrant.Permission + 1 }, afterDeny);
+        await AssertWarehousePermission(api, bothA.Access, afterDeny);
+        await AssertTenantB();
+
+        using var removeDeny = await PostTenantAdministration(api, adminA.Access, "Membership/SetPermissions",
+            new { UserId = both.Id, Permissions = Array.Empty<object>() });
+        Assert.Equal(HttpStatusCode.OK, removeDeny.StatusCode);
+        var afterRemovingDeny = await ReadProfileRevisions(sql, a, both.Id);
+        Assert.Equal(afterDeny with { Permission = afterDeny.Permission + 1 }, afterRemovingDeny);
+        await AssertWarehousePermission(api, bothA.Access, afterRemovingDeny, "Warehouse:Read");
+
+        using var revokeGrant = await PostTenantAdministration(api, adminA.Access, "Role/SetPermissions",
+            new { RoleId = roleA, PermissionKeys = Array.Empty<string>() });
+        Assert.Equal(HttpStatusCode.OK, revokeGrant.StatusCode);
+        var afterRevoke = await ReadProfileRevisions(sql, a, both.Id);
+        Assert.Equal(afterRemovingDeny with { Permission = afterRemovingDeny.Permission + 1 }, afterRevoke);
+        await AssertWarehousePermission(api, bothA.Access, afterRevoke);
+        await AssertTenantB();
+
         using var unauthorizedAdmin = await PostTenantAdministration(api, bothA.Access, "Role/List", new { });
         Assert.Equal(HttpStatusCode.Forbidden, unauthorizedAdmin.StatusCode);
         using var reactivation = await PostTenantAdministration(api, adminA.Access, "Membership/SetActive",
@@ -87,7 +109,7 @@ public sealed partial class TenantAuthorityTests
         Assert.Equal(HttpStatusCode.OK, revokeMembership.StatusCode);
         using var revokedProfile = await GetTenantProfile(api, bothA.Access);
         Assert.Equal(HttpStatusCode.Unauthorized, revokedProfile.StatusCode);
-        await AssertWarehousePermission(api, bothB.Access, granted: false);
+        await AssertTenantB();
         using var revision = sql.CreateCommand();
         revision.CommandText = """
             SELECT PermissionRevision, (SELECT COUNT(*) FROM dbo.TenantAdministrationAudit a WHERE a.TenantId=t.TenantId)
@@ -96,19 +118,28 @@ public sealed partial class TenantAuthorityTests
         revision.Parameters.AddRange(new SqlParameter[] { new("@a", a), new("@b", b) });
         await using var rows = await revision.ExecuteReaderAsync(Cancellation);
         Assert.True(await rows.ReadAsync(Cancellation));
-        Assert.Equal((5L, 5), (rows.GetInt64(0), rows.GetInt32(1)));
+        Assert.Equal((7L, 7), (rows.GetInt64(0), rows.GetInt32(1)));
         Assert.True(await rows.ReadAsync(Cancellation));
         Assert.Equal((0L, 0), (rows.GetInt64(0), rows.GetInt32(1)));
         Assert.False(await rows.ReadAsync(Cancellation));
+
+        async Task AssertTenantB()
+        {
+            Assert.Equal(initialB, await ReadProfileRevisions(sql, b, both.Id));
+            await AssertWarehousePermission(api, bothB.Access, initialB, "Warehouse:Update");
+        }
     }
 
-    private static async Task AssertWarehousePermission(HttpClient api, string access, bool granted)
+    private static async Task AssertWarehousePermission(HttpClient api, string access, ProfileRevisions revisions,
+        params string[] permissions)
     {
+        var granted = permissions.Contains("Warehouse:Read", StringComparer.Ordinal);
         using var profile = await GetTenantProfile(api, access);
         Assert.Equal(HttpStatusCode.OK, profile.StatusCode);
         using var json = await ReadJson(profile);
-        Assert.Equal(granted, json.RootElement.GetProperty("Permissions").EnumerateArray()
-            .Any(permission => permission.GetString() == "Warehouse:Read"));
+        AssertProfileRevisions(revisions, json.RootElement);
+        Assert.Equal(permissions, json.RootElement.GetProperty("Permissions").EnumerateArray()
+            .Select(permission => permission.GetString()));
         Assert.Equal(granted, json.RootElement.GetProperty("Operations").EnumerateArray()
             .Any(operation => operation.GetString() == "Warehouse.List"));
         using var list = await PostWarehouse(api, access, "List", new { });

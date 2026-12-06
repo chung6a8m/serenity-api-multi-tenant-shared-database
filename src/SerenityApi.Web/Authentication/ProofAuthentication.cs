@@ -27,6 +27,7 @@ internal static class ProofAuthentication
     internal const string WebProbeCorsPolicy = "WebProbe";
     internal const string TokenCorsPolicy = "WebProbeToken";
     internal const string SessionCorsPolicy = "WebProbeSessions";
+    internal const string TenantReadCorsPolicy = "WebProbeTenantReads";
     internal const string DotNetProbeClientId = "sapi-dotnet-probe";
     internal const string DotNetProbeRedirectUri = "http://127.0.0.1:4174/callback";
     internal const string WarehouseAudience = "warehouse-api";
@@ -128,6 +129,12 @@ internal static class ProofAuthentication
             string[] apiHeaders = enableTenantProof
                 ? [HeaderNames.Authorization, HeaderNames.ContentType, TenantProof.TenantHeader]
                 : [HeaderNames.Authorization, HeaderNames.ContentType];
+            if (enableTenantProof)
+                options.AddPolicy(TenantReadCorsPolicy, policy => policy
+                    .WithOrigins(browserOrigin).WithMethods(HttpMethods.Get)
+                    .WithHeaders(apiHeaders)
+                    .WithExposedHeaders(HeaderNames.WWWAuthenticate, HeaderNames.RetryAfter));
+
             options.AddPolicy(WebProbeCorsPolicy, policy => policy
                 .WithOrigins(browserOrigin).WithMethods(HttpMethods.Post)
                 .WithHeaders(apiHeaders)

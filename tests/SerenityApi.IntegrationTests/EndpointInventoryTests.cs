@@ -149,7 +149,7 @@ public class EndpointInventoryTests(AuthenticationFixture fixture) : IClassFixtu
         {
             "/Account/Login", "/connect/authorize", "/.well-known/openid-configuration", "/.well-known/jwks",
             "/openapi/api-v1.json", "/openapi/warehouse-proof.json", "/api/v1/me", "/api/v1/Warehouse/Lookup",
-            "/openapi/api-v2.json", "/api/v2/me", "/api/v2/Warehouse/Lookup", "/api/v2/Administration/Role/Reference",
+            "/openapi/api-v2.json", "/api/v2/me", "/api/v2/tenant-context", "/api/v2/Warehouse/Lookup", "/api/v2/Administration/Role/Reference",
             "/Services/Administration/User/List", "/DynamicData/UserData", "/DynJS.axd/Lookup.Warehouse-Warehouse.js",
             "/File/Upload", "/Administration/User", "/api/v2/Warehouse/Export"
         })
