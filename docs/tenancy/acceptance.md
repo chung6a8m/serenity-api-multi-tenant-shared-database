@@ -40,3 +40,5 @@ MTSD-03B có bằng chứng Development proof cho MT-DB-02/03/04/05 và MT-DATA-
 MTSD-04A có bằng chứng cho MT-ADMIN-01/02 và phần membership revocation của MT-AUTH-04. [Hồ sơ kiểm chứng](../evidence/MTSD-04A/closeout.md).
 
 MTSD-04B có bằng chứng cho Role Reference trong MT-DATA-02 và cho MT-ADMIN-03. [Hồ sơ kiểm chứng](../evidence/MTSD-04B/closeout.md).
+
+MTSD-05 có bằng chứng MT-SDK-01 qua OpenAPI, SDK và Chrome/native với cùng user trong hai tenant của database synthetic. [Hồ sơ kiểm chứng](../evidence/MTSD-05/closeout.md).

@@ -1,0 +1,18 @@
+{
+  "SourceCommit": "a66d825c7daeaf6686f2af38bb93aae199d73cca",
+  "SourceTree": "2ca7a67e5b37081188c242472032d72d30c52312",
+  "Environment": "Windows x64 10.0.26300, SQL Server 2017 Developer 14.0.2150.2, .NET SDK 10.0.404, Node 26.13.1, Chrome 158.0.8127.108",
+  "CapturedDate": "2026-12-06 Asia/Bangkok",
+  "Passed": {
+    "integration": 18,
+    "dotnetSdk": 35,
+    "typescriptSdk": 32,
+    "web": 4,
+    "tooling": 6,
+    "browserNativeE2E": 2
+  },
+  "Failed": 0,
+  "ReceiptFile": "local-sql2017.json",
+  "ReceiptCount": 3,
+  "Sha256": "73102805292093ac5a1b36f2c0dc52479dcf8cf99398d14b17d1508fc2dcee94"
+}
