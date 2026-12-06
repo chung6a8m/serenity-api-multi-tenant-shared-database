@@ -1,0 +1,39 @@
+# Local IDE and generated builds
+.vs/
+.idea/
+*.user
+*.suo
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/target/
+
+# Runtime state, credentials and local configuration
+.env
+.env.*
+!.env.example
+**/appsettings.Local.json
+**/appsettings.*.Local.json
+**/secrets.json
+*.pfx
+*.p12
+*.key
+**/App_Data/
+**/uploads/
+
+# Reproducible raw outputs; commit curated manifests/notes under docs instead
+artifacts/
+TestResults/
+**/TestResults/
+playwright-report/
+test-results/
+coverage/
+*.trx
+*.log
+*.dmp
+*.bak
+*.mdf
+*.ldf
+*.nupkg
+*.snupkg

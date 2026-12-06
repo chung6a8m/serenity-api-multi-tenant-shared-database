@@ -1,0 +1,20 @@
+PrivateRecordsHaveTheSameScopeAcrossReadsAndWrites
+Baseline before mutation
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0
+Temporary Warehouse List scope deletion
+  Assert.Empty() Failure: Collection was not empty
+Test run summary: Failed!
+  total: 1
+  failed: 1
+  succeeded: 0
+  skipped: 0
+Restored baseline
+Test run summary: Passed!
+  total: 1
+  failed: 0
+  succeeded: 1
+  skipped: 0

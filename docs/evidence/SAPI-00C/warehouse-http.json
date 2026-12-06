@@ -1,0 +1,144 @@
+{
+  "List": {
+    "Path": "/api/v1/Warehouse/List",
+    "Request": {
+      "Skip": 0,
+      "Take": 1,
+      "ExcludeTotalCount": false
+    },
+    "Status": 200,
+    "ContentType": "application/json",
+    "Body": {
+      "Entities": [
+        {
+          "WarehouseId": "00000000-0000-4000-8000-000000000001",
+          "Code": "SAPI-DEMO",
+          "Name": "Synthetic Warehouse"
+        }
+      ],
+      "TotalCount": 1,
+      "Skip": 0,
+      "Take": 1
+    }
+  },
+  "Retrieve": {
+    "Path": "/api/v1/Warehouse/Retrieve",
+    "Request": {
+      "EntityId": "00000000-0000-4000-8000-000000000001"
+    },
+    "Status": 200,
+    "ContentType": "application/json",
+    "Body": {
+      "Entity": {
+        "WarehouseId": "00000000-0000-4000-8000-000000000001",
+        "Code": "SAPI-DEMO",
+        "Name": "Synthetic Warehouse"
+      }
+    }
+  },
+  "ListUnknownInput": {
+    "Path": "/api/v1/Warehouse/List",
+    "Request": {
+      "UnknownField": 1
+    },
+    "Status": 400,
+    "ContentType": "application/json",
+    "Body": {
+      "Error": {
+        "Code": "InvalidRequest",
+        "Message": "The request body is not valid for this operation."
+      }
+    }
+  },
+  "RetrieveUnknownInput": {
+    "Path": "/api/v1/Warehouse/Retrieve",
+    "Request": {
+      "EntityId": "00000000-0000-4000-8000-000000000001",
+      "UnknownField": 1
+    },
+    "Status": 400,
+    "ContentType": "application/json",
+    "Body": {
+      "Error": {
+        "Code": "InvalidRequest",
+        "Message": "The request body is not valid for this operation."
+      }
+    }
+  },
+  "RetrieveWithoutBearer": {
+    "Path": "/api/v1/Warehouse/Retrieve",
+    "Request": {
+      "EntityId": "00000000-0000-4000-8000-000000000001"
+    },
+    "Status": 401,
+    "ContentType": "application/json",
+    "Body": {
+      "Error": {
+        "Code": "NotLoggedIn",
+        "Message": "A valid bearer token is required."
+      }
+    }
+  },
+  "RetrieveDenied": {
+    "Path": "/api/v1/Warehouse/Retrieve",
+    "Request": {
+      "EntityId": "00000000-0000-4000-8000-000000000001"
+    },
+    "Status": 403,
+    "ContentType": "application/json",
+    "Body": {
+      "Error": {
+        "Code": "AccessDenied",
+        "Message": "Authorization has been denied for this request!"
+      }
+    }
+  },
+  "RetrieveMissing": {
+    "Path": "/api/v1/Warehouse/Retrieve",
+    "Request": {
+      "EntityId": "00000000-0000-4000-8000-000000000002"
+    },
+    "Status": 404,
+    "ContentType": "application/json",
+    "Body": {
+      "Error": {
+        "Code": "EntityNotFound",
+        "Message": "Record not found. It might be deleted or you don\u0027t have required permissions!"
+      }
+    }
+  },
+  "RetrieveWithNote": {
+    "Path": "/api/v1/Warehouse/Retrieve",
+    "Request": {
+      "EntityId": "00000000-0000-4000-8000-000000000001"
+    },
+    "Status": 200,
+    "ContentType": "application/json",
+    "Body": {
+      "Entity": {
+        "WarehouseId": "00000000-0000-4000-8000-000000000001",
+        "Code": "SAPI-DEMO",
+        "Name": "Synthetic Warehouse",
+        "Note": "Synthetic note"
+      }
+    }
+  },
+  "RetrieveWithoutNote": {
+    "Path": "/api/v1/Warehouse/Retrieve",
+    "Request": {
+      "EntityId": "00000000-0000-4000-8000-000000000001",
+      "ExcludeColumns": [
+        "Note"
+      ]
+    },
+    "Status": 200,
+    "ContentType": "application/json",
+    "Body": {
+      "Entity": {
+        "WarehouseId": "00000000-0000-4000-8000-000000000001",
+        "Code": "SAPI-DEMO",
+        "Name": "Synthetic Warehouse"
+      }
+    }
+  }
+}

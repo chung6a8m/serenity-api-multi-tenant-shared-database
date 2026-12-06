@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SerenityApi.Web/SerenityApi.Web.csproj" />
+  </Folder>
+  <Folder Name="/clients/">
+    <Project Path="clients/dotnet-sdk/SerenityApi.Sdk.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SerenityApi.IntegrationTests/SerenityApi.IntegrationTests.csproj" />
+    <Project Path="tests/SerenityApi.SdkTests/SerenityApi.SdkTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,174 @@
+{
+  "manifestVersion": 2,
+  "evidence": "LOCAL_VERIFIED",
+  "publication": {
+    "tag": "sapi-04b-evidence-v1",
+    "url": "https://github.com/chung6a8m/serenity-api/releases/tag/sapi-04b-evidence-v1",
+    "publishedAt": "2026-12-05T01:43:37Z",
+    "retention": "GitHub Release lifetime",
+    "assets": [
+      {
+        "name": "candidate-down.sql",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/candidate-down.sql",
+        "bytes": 7054,
+        "sha256": "33213f77f6dbfa245ad0c4641cb0f5d5ffff04722b92a423dc7ccc75278bd95e"
+      },
+      {
+        "name": "mutation-summary.txt",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/mutation-summary.txt",
+        "bytes": 436,
+        "sha256": "a7614fa804cb6a29522de7ff8a6631df225d7f953139003e178132b708cd03da"
+      },
+      {
+        "name": "oracle-negative-probes.txt",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/oracle-negative-probes.txt",
+        "bytes": 815,
+        "sha256": "dc669a231972167f4fe25d5747131abda04129d335c91172a7495bcd2db9c838"
+      },
+      {
+        "name": "process-run-independent.txt",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/process-run-independent.txt",
+        "bytes": 1094,
+        "sha256": "39cc1092813d63d308300cef75316e70c2d5c4ffc64f98e499935bc62f253f07"
+      },
+      {
+        "name": "process-run.txt",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/process-run.txt",
+        "bytes": 1094,
+        "sha256": "4e6bf378a99ae55f4e6dded25f4199dcaed52e9f4f8f2954810abea1ae4fd6fa"
+      },
+      {
+        "name": "process-snapshots-independent.json",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/process-snapshots-independent.json",
+        "bytes": 325193,
+        "sha256": "cde28c39026d568a1651c1f8dbe60dbdb74a1693d31add7fba76ddbd89086816"
+      },
+      {
+        "name": "process-snapshots.json",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/process-snapshots.json",
+        "bytes": 325193,
+        "sha256": "15f213cdcdd09dbd40f106492fc3a9d9260fd9c5e6e4ffd5101e3e24a0990358"
+      },
+      {
+        "name": "sapi-04b-baseline-56dd089313f0.zip",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/sapi-04b-baseline-56dd089313f0.zip",
+        "bytes": 12567960,
+        "sha256": "b4c7ccff63c692c1fcae30c00746e15c1d31ab3171d0e7ead613b35532373810"
+      },
+      {
+        "name": "sapi-04b-candidate-4ea0a9e61c67.zip",
+        "url": "https://github.com/chung6a8m/serenity-api/releases/download/sapi-04b-evidence-v1/sapi-04b-candidate-4ea0a9e61c67.zip",
+        "bytes": 12728383,
+        "sha256": "1db2946b815d7906c247c1c742d2c0a33651b046a48ff037cae2d39759d7a516"
+      }
+    ]
+  },
+  "baseline": {
+    "source": "56dd089313f0ae54e5f3b3bfa26fd6ab4b0820b3",
+    "fullManifest": "package-manifest.json",
+    "fullManifestSha256": "e1fe048fdb57ec014e0985af75602787dbaee47abca73215c3931497f98843b2",
+    "workingTreeClean": true,
+    "sdk": "10.0.404",
+    "targetFramework": "net10.0",
+    "deployment": "framework-dependent",
+    "buildOS": "Microsoft Windows 10.0.26300",
+    "packagesLockSha256": "5bd4f08b6137c5f6f6f9698a0fbf50254261d5ba4208bf0aa6ff836083cd850d",
+    "packagesLockLineEndings": "LF",
+    "publishedPathsVerified": 140,
+    "entrypoint": {
+      "path": "SerenityApi.Web.dll",
+      "sha256": "79bfa0ff4585ea0e0ab52f9eb68bb4a1abafd88ff31e251f2bddaccfb1dfbf27"
+    },
+    "runtimePackages": 54,
+    "verifiedNuGetArchiveContentHashes": 133,
+    "nugetGraphCounts": {
+      "clients/dotnet-probe/packages.lock.json": 2,
+      "clients/dotnet-sdk/packages.lock.json": 0,
+      "src/SerenityApi.Web/packages.lock.json": 77,
+      "tests/SerenityApi.IntegrationTests/packages.lock.json": 113,
+      "tests/SerenityApi.SdkTests/packages.lock.json": 19
+    },
+    "nugetLicenseDeclarations": {
+      "expression:Apache-2.0": 28,
+      "expression:BSD-2-Clause": 1,
+      "expression:MIT": 98,
+      "file:LICENSE.txt": 2,
+      "file:OSMFEULA.txt": 3,
+      "http://www.apache.org/licenses/LICENSE-2.0": 1
+    },
+    "publishedAssembliesMatched": [
+      "OpenIddict.Abstractions.dll",
+      "OpenIddict.Core.dll",
+      "OpenIddict.EntityFrameworkCore.dll",
+      "OpenIddict.EntityFrameworkCore.Models.dll",
+      "OpenIddict.Server.AspNetCore.dll",
+      "OpenIddict.Server.dll",
+      "OpenIddict.Validation.AspNetCore.dll",
+      "OpenIddict.Validation.dll",
+      "OpenIddict.Validation.ServerIntegration.dll",
+      "Serenity.Extensions.dll",
+      "Serenity.Net.Core.dll",
+      "Serenity.Net.Services.dll",
+      "Serenity.Net.Web.dll"
+    ],
+    "serenityStaticAssets": {
+      "archiveAssetsMatched": 28,
+      "compressedOutputsMatched": 34
+    },
+    "archive": "sapi-04b-baseline-56dd089313f0.zip"
+  },
+  "candidate": {
+    "source": "4ea0a9e61c675b39f42d282bd39e6fb0cc6608e6",
+    "fullManifest": "package-manifest.json",
+    "fullManifestSha256": "22bad9cc2e91f511da58b3a629ce36641de91de94fa1a921425c6a8992500e6f",
+    "workingTreeClean": true,
+    "sdk": "10.0.404",
+    "targetFramework": "net10.0",
+    "deployment": "framework-dependent",
+    "buildOS": "Microsoft Windows 10.0.26300",
+    "packagesLockSha256": "89e018900cce105ab2ac51d6d6246854b259cfea34a9d60095861cce8f640e87",
+    "packagesLockLineEndings": "CRLF",
+    "publishedPathsVerified": 140,
+    "entrypoint": {
+      "path": "SerenityApi.Web.dll",
+      "sha256": "61538e756dd283b6ab1e784790fd9b1cb3380c228a27a9ed76e58b777af1bcc2"
+    },
+    "runtimePackages": 54,
+    "verifiedNuGetArchiveContentHashes": 133,
+    "nugetGraphCounts": {
+      "clients/dotnet-probe/packages.lock.json": 2,
+      "clients/dotnet-sdk/packages.lock.json": 0,
+      "src/SerenityApi.Web/packages.lock.json": 77,
+      "tests/SerenityApi.IntegrationTests/packages.lock.json": 113,
+      "tests/SerenityApi.SdkTests/packages.lock.json": 19
+    },
+    "nugetLicenseDeclarations": {
+      "expression:Apache-2.0": 28,
+      "expression:BSD-2-Clause": 1,
+      "expression:MIT": 98,
+      "file:license.txt": 2,
+      "file:OSMFEULA.txt": 3,
+      "http://www.apache.org/licenses/LICENSE-2.0": 1
+    },
+    "publishedAssembliesMatched": [
+      "OpenIddict.Abstractions.dll",
+      "OpenIddict.Core.dll",
+      "OpenIddict.EntityFrameworkCore.dll",
+      "OpenIddict.EntityFrameworkCore.Models.dll",
+      "OpenIddict.Server.AspNetCore.dll",
+      "OpenIddict.Server.dll",
+      "OpenIddict.Validation.AspNetCore.dll",
+      "OpenIddict.Validation.dll",
+      "OpenIddict.Validation.ServerIntegration.dll",
+      "Serenity.Extensions.dll",
+      "Serenity.Net.Core.dll",
+      "Serenity.Net.Services.dll",
+      "Serenity.Net.Web.dll"
+    ],
+    "serenityStaticAssets": {
+      "archiveAssetsMatched": 28,
+      "compressedOutputsMatched": 34
+    },
+    "archive": "sapi-04b-candidate-4ea0a9e61c67.zip"
+  }
+}

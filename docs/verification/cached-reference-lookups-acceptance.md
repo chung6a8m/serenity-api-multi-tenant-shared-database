@@ -1,0 +1,38 @@
+﻿# SAPI-10 — Acceptance matrix cho Cached Reference Lookup
+
+18 ID dưới đây mô tả điều kiện nghiệm thu. Đối chiếu kết quả quan sát, SHA và môi trường tại [closeout](../evidence/SAPI-10/closeout.md) theo [evidence policy](evidence-policy.md). [ADR-006](../decisions/ADR-006-cached-reference-lookups.md) · [Contract](../contracts/cached-reference-lookup-api.md).
+
+| ID | Case bắt buộc | Expected / Oracle | Evidence tối thiểu |
+| --- | --- | --- | --- |
+| ACC-CREF-001 | Golden compatibility hiện hữu | Warehouse/Lookup, AdminRoleLookup, Permission/Tree, Role/List giữ wire semantics/status/headers/scope; no breaking OpenAPI diff | Baseline 1.9.0 vs candidate HTTP golden + comparator |
+| ACC-CREF-002 | Eligibility/registration | Chỉ RoleId/RoleName qua typed reference; Warehouse owner-scoped, User, Permission catalog và unknown keys không thành cached surface | Source allowlist + endpoint inventory/negative 404 |
+| ACC-CREF-003 | Bounded full snapshot | 0 và 500 rows trả toàn bộ sorted RoleName/RoleId, exact properties và int32 ID; 501 rows trả 409 ReferenceCatalogTooLarge, không trả partial/cache truncated | Real SQL synthetic + HTTP property/overflow |
+| ACC-CREF-004 | Revision correctness | Golden SHA-256 v1 theo byte encoding/length prefix, bao gồm empty/Unicode; same projection giữ revision qua requests/restart; rename/create/delete đổi revision, RolePermission/UserRole-only không đổi | Independent golden hashes + SQL fixtures + restart |
+| ACC-CREF-005 | Cold/warm server cache | Cold load đọc SQL Role rows tối đa một bounded command; warm/matching-revision không đọc Role table lần nữa; concurrent cold single-flight | SQL command observer + concurrency gates |
+| ACC-CREF-006 | Commit invalidation | Role Create/Update/Delete commit và response hoàn tất: request mới thấy projection/revision mới; nếu post-commit invalidation lỗi thì cache unsafe/bypass/503, không trả warm stale hoặc giả rollback | Real SQL transaction/HTTP + injected callback/cache invalidation failure, SQL outcome |
+| ACC-CREF-007 | No-op và rollback | No-op rename, Version conflict, validation lỗi hoặc rollback không công bố snapshot chưa commit; dữ liệu cũ còn đúng | SQL rollback + HTTP + cache generation observer |
+| ACC-CREF-008 | Refill/SQL consistency races | Read cold bắt đầu trước commit nhưng hoàn tất sau invalidation không republish stale; đọc concurrent Create/Rename/Delete phải là committed-consistent set (kể cả 500/501), không hybrid/phantom/partial | Deterministic barriers + isolation/SQL trace + cache generation fence |
+| ACC-CREF-009 | TTL / DB failure | TTL tối đa 60s; hết TTL đọc lại SQL; khi DB unavailable hoặc fail auth authority không lấy stale quá TTL để trả 200 | Fake TimeProvider + real-SQL failure / service errors |
+| ACC-CREF-010 | DML ngoài ứng dụng | Direct SQL thay Role khi host đang chạy không được hứa immediate invalidation; TTL/restart hoặc explicit maintenance theo runbook phục hồi; không có public flush | SQL direct update + time/restart observations + runbook |
+| ACC-CREF-011 | Bearer/cookie boundary | Anonymous/cookie-only 401; bearer có admin scope+permission 200; cookie user B + bearer user A quyết định theo bearer A | TestServer HTTPS negative/positive receipts |
+| ACC-CREF-012 | Caller A/B/A warm cache | Hai admin hợp lệ cùng Role projection nhưng không chia sẻ quyền: B bị giảm scope/permission 403 khi cache A warm, A vẫn 200; no leakage | SQL security mutation + same-token HTTP A/B/A |
+| ACC-CREF-013 | Revoke, account state, /me | Revoke session/khóa user/xóa permission sau commit: request mới cùng token 401/403, /me operations đúng; cached KnownRevision không bypass | Real SQL/HTTP same-token sequential tests |
+| ACC-CREF-014 | SDK auth isolation/single-flight | TS/.NET helper cache riêng từng auth context, 30s TTL, single-flight; switch/logout/401/403/Invalidate tăng epoch, pending response epoch cũ không republish/return vào context mới; revalidation giữ items, missing items retry full | TS/.NET fake-clock + deterministic in-flight A→B→A/deny barriers + memory probes |
+| ACC-CREF-015 | Validation/negative/no SQL | KnownRevision >128, control/space/non-ASCII/sai kiểu, unknown fields, malformed JSON, oversized body, bad method/media => 400/405/413/415; unknown printable ASCII revision => 200 full snapshot; denied/invalid không query Role table | HTTP negative + compatibility cases + SQL command count |
+| ACC-CREF-016 | OpenAPI, /me, generated SDK | AdminRoleReference requirements/schemas/HTTP đúng host export; TS/.NET SDK typed + packaged consumers gọi qua HTTPS; API 1.10.0 chỉ additive | Export/comparator/transition, scripts, packed consumer results |
+| ACC-CREF-017 | Profiles / no dynamic surface | Profile Administration đóng trả 404; DynamicData/DynJS/unknown dynamic routes vẫn 404; no core patch/Pro/migration | EndpointDataSource inventory, upstream diff/dependency audit |
+| ACC-CREF-018 | Resource/performance/restart/fallback | Cache chỉ một bounded Role snapshot per host; 501 fallback paged lookup thực sự; restart không nhận revision sai, warm hit giảm SQL role reads; failure không giả success | Rehearsal restart, SQL count/latency comparison + SDK fallback |
+
+## Fixturing và bằng chứng
+
+- **Role dataset:** seed 0, 1, 3, 500 và 501 records trong DB synthetic; RoleName unique theo normalized unique index UQ_Roles_RoleNameKey. Đừng tạo duplicate RoleName trái migration; tie-break bằng mô phỏng canonical sort/ID hoặc static fixtures. Đặt tên Unicode, đổi tên giữ ID, rename về tên cũ, create/delete, no-op, RolePermission/UserRole-only.
+- **Authority:** ít nhất A/B admin, một user thiếu permission, một client thiếu administration.read, session revoke, role/permission changes. Cùng bearer trước/sau commit; warm snapshot A/B/A. SQL observers đếm riêng role snapshot queries và authentication/permission queries (auth có thể vẫn query trên mỗi request).
+- **Transactions và races:** dùng source hooks/barriers deterministic, không dùng sleep arbitrary. Kiểm thử isolation thực tế bằng concurrent Role Create/Rename/Delete qua SQL, cả 500/501, chứng minh không tạo hybrid/phantom snapshot. Stale read không được publish sau invalidation; inject callback/cache invalidation fault **sau SQL commit** và xác minh SQL outcome cùng cache unsafe/bypass (không trả stale).
+- **SDK:** fake clock/TimeProvider; concurrent session calls; account switch; 401/403; **in-flight A→B→A switch và revoke/clear dùng barriers để chứng minh epoch fence**; missing cached entities with Unchanged true; 409 paged fallback; không ghi cache lên localStorage/IndexedDB/disk; không bao giờ dùng cache để xác nhận grant.
+- **HTTP contract:** exact required DTO property sets, strict PascalCase, headers, status, 500/501 cap, body limits; normal Role Lookup vẫn hoạt động khi fallback. 304 không hợp lệ trên POST trong contract này.
+- **Performance:** ít nhất cold vs warm vs invalidated vs fallback, ghi số SQL command Role table/elapsed/alloc nếu có. Không đặt threshold tốc độ cứng theo laptop; bắt buộc chứng minh warm không query Role table và không tăng RAM không giới hạn.
+- **Evidence:** gắn source full SHA, OS/SQL/.NET/Node, lệnh chạy, CI raw run, output đã che bearer/secrets, định danh fixture synthetic; split SOURCE_REVIEWED/LOCAL_VERIFIED/CI_VERIFIED/BLOCKED. Không suy diễn PASS từ docs-only hoặc merge; không auto-merge.
+
+## Stop conditions
+
+Nếu Role source không thực sự caller-neutral, update path ngoài scope thay dữ liệu mà không có invalidation an toàn, cache hit bỏ qua current authority, concurrency barrier fail hoặc cần patch/mở DynamicScripts: giữ FAIL/BLOCKED, không vô hiệu hóa test hay đổi oracle để ép merge. Nếu đa host/tenant trở thành bắt buộc, làm ADR bổ sung thay vì dự đoán đã hỗ trợ.

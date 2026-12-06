@@ -1,0 +1,27 @@
+root = true
+
+[*]
+charset = utf-8-bom
+end_of_line = crlf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.md]
+indent_size = 2
+
+[{*.json,*.yml,*.yaml,*.sh,*.mjs,*.toml,*.props,*.targets,*.csproj,*.slnx,*.config}]
+charset = utf-8
+end_of_line = lf
+indent_size = 2
+
+[{.editorconfig,.gitattributes,.gitignore}]
+charset = utf-8
+end_of_line = lf
+indent_size = 2
+
+[{clients/web-probe,clients/typescript-sdk,web}/**]
+charset = utf-8
+end_of_line = lf
+indent_size = 2

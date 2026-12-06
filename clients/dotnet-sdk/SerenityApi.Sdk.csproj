@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>SerenityApi.Sdk</PackageId>
+    <Version>1.10.0</Version>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <Description>Standalone client SDK for the Serenity API $(Version) contract.</Description>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Update="README.md" Pack="true" PackagePath="" />
+    <InternalsVisibleTo Include="SerenityApi.IntegrationTests" />
+    <InternalsVisibleTo Include="SerenityApi.SdkTests" />
+  </ItemGroup>
+</Project>

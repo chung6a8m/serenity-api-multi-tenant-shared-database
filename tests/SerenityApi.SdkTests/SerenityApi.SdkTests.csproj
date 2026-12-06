@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../docs/contracts/serialization-fixture.json" CopyToOutputDirectory="PreserveNewest" Link="serialization-fixture.json" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../clients/dotnet-sdk/SerenityApi.Sdk.csproj" />
+    <ProjectReference Include="../../clients/dotnet-probe/SerenityApi.DotnetProbe.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,128 @@
+[
+  {
+    "Matrix": "administration",
+    "Profile": "read-only",
+    "Scopes": "administration.read",
+    "Permissions": [
+      "Administration:Security",
+      "Warehouse:Read"
+    ],
+    "Operation": "AdminPermissionTree",
+    "ExpectedCapability": true,
+    "Advertised": true,
+    "ExpectedStatus": 200,
+    "ActualStatus": 200,
+    "ExpectedError": null,
+    "ActualError": null
+  },
+  {
+    "Matrix": "administration",
+    "Profile": "read-only-with-credentials",
+    "Scopes": "administration.read",
+    "Permissions": [
+      "Administration:Security",
+      "Administration:Credentials",
+      "Warehouse:Read"
+    ],
+    "Operation": "AdminPermissionTree",
+    "ExpectedCapability": true,
+    "Advertised": true,
+    "ExpectedStatus": 200,
+    "ActualStatus": 200,
+    "ExpectedError": null,
+    "ActualError": null
+  },
+  {
+    "Matrix": "administration",
+    "Profile": "security-without-credentials",
+    "Scopes": "administration.read administration.write",
+    "Permissions": [
+      "Administration:Security",
+      "Warehouse:Read"
+    ],
+    "Operation": "AdminPermissionTree",
+    "ExpectedCapability": true,
+    "Advertised": true,
+    "ExpectedStatus": 200,
+    "ActualStatus": 200,
+    "ExpectedError": null,
+    "ActualError": null
+  },
+  {
+    "Matrix": "administration",
+    "Profile": "security-with-credentials",
+    "Scopes": "administration.read administration.write",
+    "Permissions": [
+      "Administration:Security",
+      "Administration:Credentials",
+      "Warehouse:Read"
+    ],
+    "Operation": "AdminPermissionTree",
+    "ExpectedCapability": true,
+    "Advertised": true,
+    "ExpectedStatus": 200,
+    "ActualStatus": 200,
+    "ExpectedError": null,
+    "ActualError": null
+  },
+  {
+    "Matrix": "administration",
+    "Profile": "needs-security",
+    "Scopes": "administration.read administration.write",
+    "Permissions": [
+      "Administration:Credentials"
+    ],
+    "Operation": "AdminPermissionTree",
+    "ExpectedCapability": false,
+    "Advertised": false,
+    "ExpectedStatus": 403,
+    "ActualStatus": 403,
+    "ExpectedError": null,
+    "ActualError": "AccessDenied"
+  },
+  {
+    "Matrix": "administration",
+    "Profile": "superadmin-without-admin-scope",
+    "Scopes": "warehouse.write",
+    "Permissions": [
+      "SuperAdmin"
+    ],
+    "Operation": "AdminPermissionTree",
+    "ExpectedCapability": false,
+    "Advertised": false,
+    "ExpectedStatus": 403,
+    "ActualStatus": 403,
+    "ExpectedError": null,
+    "ActualError": "AccessDenied"
+  },
+  {
+    "Matrix": "administration",
+    "Profile": "superadmin-with-write-only",
+    "Scopes": "administration.write",
+    "Permissions": [
+      "SuperAdmin"
+    ],
+    "Operation": "AdminPermissionTree",
+    "ExpectedCapability": false,
+    "Advertised": false,
+    "ExpectedStatus": 403,
+    "ActualStatus": 403,
+    "ExpectedError": null,
+    "ActualError": "AccessDenied"
+  },
+  {
+    "Matrix": "administration",
+    "Profile": "superadmin-with-both-scopes",
+    "Scopes": "administration.read administration.write",
+    "Permissions": [
+      "SuperAdmin"
+    ],
+    "Operation": "AdminPermissionTree",
+    "ExpectedCapability": true,
+    "Advertised": true,
+    "ExpectedStatus": 200,
+    "ActualStatus": 200,
+    "ExpectedError": null,
+    "ActualError": null
+  }
+]

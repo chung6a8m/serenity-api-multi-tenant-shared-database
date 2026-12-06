@@ -1,0 +1,485 @@
+{
+  "increment": "SAPI-07F",
+  "baseSha": "5794a1804355b59c0e85482589498e98f5601e1d",
+  "testedSourceSha": "b8411f88f29e75f92bd9faf2b13d230e32adffd4",
+  "branch": "codex/sapi-07f-administration-security",
+  "pullRequest": "https://github.com/chung6a8m/serenity-api/pull/31",
+  "result": "LOCAL_VERIFIED",
+  "testedWorkingTree": "clean",
+  "start": "2026-12-05T22:25:57.4783783+07:00",
+  "end": "2026-12-05T22:30:44.6092853+07:00",
+  "environment": {
+    "os": "Microsoft Windows [Version 10.0.26300.9974]",
+    "dotnetSdk": "10.0.404",
+    "node": "v26.13.1",
+    "chrome": "158.0.8127.108",
+    "playwrightCore": "1.57.0",
+    "sqlServer": "14.0.2150.2",
+    "dependencies": {
+      "Serenity": "10.12.0",
+      "OpenIddict": "7.10.1",
+      "apiContract": "1.7.0"
+    }
+  },
+  "evidenceZip": {
+    "localRelativePath": "artifacts/SAPI-07F/SAPI-07F-evidence.zip",
+    "bytes": 289808,
+    "sha256": "1a87edc74fe7a75c85fcb35735f60f2121c5a4b97dacee6881058f961918e9e0",
+    "entries": 107
+  },
+  "checks": [
+    {
+      "name": "solution-build",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "logs/build.log"
+      ]
+    },
+    {
+      "name": "tool-restore",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "logs/tools.log"
+      ]
+    },
+    {
+      "name": "full-sql",
+      "result": "PASS",
+      "actual": {
+        "total": 282,
+        "executed": 281,
+        "passed": 281,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-USER-001",
+        "ACC-USER-006",
+        "ACC-USER-007",
+        "ACC-ROLE-003",
+        "ACC-PERM-006",
+        "ACC-ME-001..006"
+      ],
+      "archivePaths": [
+        "test-results/integration.log",
+        "test-results/integration.trx"
+      ]
+    },
+    {
+      "name": "sdk-typescript",
+      "result": "PASS",
+      "actual": {
+        "total": 23,
+        "passed": 23,
+        "failed": 0
+      },
+      "acceptance": [
+        "ACC-ASDK-001",
+        "ACC-ASDK-002"
+      ],
+      "archivePaths": [
+        "test-results/sdk-typescript.log"
+      ]
+    },
+    {
+      "name": "locked-restore",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "logs/restore.log"
+      ]
+    },
+    {
+      "name": "restore-explicit",
+      "result": "PASS",
+      "actual": {
+        "total": 1,
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-EXTOPS-001"
+      ],
+      "archivePaths": [
+        "test-results/restore.log",
+        "test-results/restore.trx"
+      ]
+    },
+    {
+      "name": "web-probe",
+      "result": "PASS",
+      "actual": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "acceptance": [
+        "ACC-ASDK-001",
+        "ACC-MCLIENT-010"
+      ],
+      "archivePaths": [
+        "test-results/web-probe.log"
+      ]
+    },
+    {
+      "name": "warehouse-browser-native",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "regression/warehouse.log"
+      ]
+    },
+    {
+      "name": "consumer-exact-archives",
+      "result": "PASS",
+      "actual": {
+        "exitCode": 0,
+        "archives": [
+          "SerenityApi.Sdk.1.7.0.nupkg",
+          "serenity-api-sdk-1.7.0.tgz"
+        ]
+      },
+      "acceptance": [
+        "ACC-ASDK-001",
+        "ACC-ASDK-002",
+        "ACC-EXTOPS-001"
+      ],
+      "archivePaths": [
+        "regression/administration-archive-proof.log"
+      ]
+    },
+    {
+      "name": "authority-1",
+      "result": "PASS",
+      "actual": {
+        "total": 22,
+        "executed": 22,
+        "passed": 22,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-USER-007",
+        "ACC-ROLE-003",
+        "ACC-PERM-006"
+      ],
+      "archivePaths": [
+        "test-results/authority-1.log",
+        "test-results/authority-1.trx"
+      ]
+    },
+    {
+      "name": "integrity-1",
+      "result": "PASS",
+      "actual": {
+        "total": 6,
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-USER-001",
+        "ACC-USER-005",
+        "ACC-USER-006"
+      ],
+      "archivePaths": [
+        "test-results/integrity-final-1.log",
+        "test-results/integrity-final-1.trx"
+      ]
+    },
+    {
+      "name": "managed-authorization-1",
+      "result": "PASS",
+      "actual": {
+        "total": 2,
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-USER-007",
+        "ACC-MCLIENT-006"
+      ],
+      "archivePaths": [
+        "test-results/managed-authorization-1.log",
+        "test-results/managed-authorization-1.trx"
+      ]
+    },
+    {
+      "name": "authority-2",
+      "result": "PASS",
+      "actual": {
+        "total": 22,
+        "executed": 22,
+        "passed": 22,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-USER-007",
+        "ACC-ROLE-003",
+        "ACC-PERM-006"
+      ],
+      "archivePaths": [
+        "test-results/authority-2.log",
+        "test-results/authority-2.trx"
+      ]
+    },
+    {
+      "name": "pack-typescript",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-ASDK-002"
+      ],
+      "archivePaths": [
+        "sdk-packages/typescript-pack.log"
+      ]
+    },
+    {
+      "name": "pack-dotnet",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-ASDK-002"
+      ],
+      "archivePaths": [
+        "sdk-packages/dotnet-pack.log"
+      ]
+    },
+    {
+      "name": "managed-web-native",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-MCLIENT-010"
+      ],
+      "archivePaths": [
+        "regression/managed.log"
+      ]
+    },
+    {
+      "name": "integrity-2",
+      "result": "PASS",
+      "actual": {
+        "total": 6,
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-USER-001",
+        "ACC-USER-005",
+        "ACC-USER-006"
+      ],
+      "archivePaths": [
+        "test-results/integrity-final-2.log",
+        "test-results/integrity-final-2.trx"
+      ]
+    },
+    {
+      "name": "native-lost-ack",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-MCLIENT-010"
+      ],
+      "archivePaths": [
+        "regression/native-lost-ack.jsonl"
+      ]
+    },
+    {
+      "name": "managed-authorization-2",
+      "result": "PASS",
+      "actual": {
+        "total": 2,
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-USER-007",
+        "ACC-MCLIENT-006"
+      ],
+      "archivePaths": [
+        "test-results/managed-authorization-2.log",
+        "test-results/managed-authorization-2.trx"
+      ]
+    },
+    {
+      "name": "audit",
+      "result": "PASS",
+      "actual": {
+        "total": 6,
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-PERM-006",
+        "ACC-EXTOPS-001"
+      ],
+      "archivePaths": [
+        "test-results/audit-final.log",
+        "test-results/audit-final.trx"
+      ]
+    },
+    {
+      "name": "capability",
+      "result": "PASS",
+      "actual": {
+        "total": 5,
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-ME-001..006"
+      ],
+      "archivePaths": [
+        "test-results/capability-final.log",
+        "test-results/capability-final.trx"
+      ]
+    },
+    {
+      "name": "sdk-dotnet",
+      "result": "PASS",
+      "actual": {
+        "total": 30,
+        "executed": 30,
+        "passed": 30,
+        "failed": 0,
+        "notExecuted": 0
+      },
+      "acceptance": [
+        "ACC-ASDK-001",
+        "ACC-ASDK-002"
+      ],
+      "archivePaths": [
+        "test-results/sdk-dotnet.log",
+        "test-results/sdk-dotnet.trx"
+      ]
+    },
+    {
+      "name": "openapi-export",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "contract/export.log"
+      ]
+    },
+    {
+      "name": "openapi-byte-match",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "contract/byte-match.log"
+      ]
+    },
+    {
+      "name": "contract-tooling",
+      "result": "PASS",
+      "actual": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "contract/tests.log"
+      ]
+    },
+    {
+      "name": "sdk-generated",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "contract/generated.log"
+      ]
+    },
+    {
+      "name": "sdk-fixture",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ACC-EXTOPS-002"
+      ],
+      "archivePaths": [
+        "contract/fixtures.log"
+      ]
+    },
+    {
+      "name": "ingress",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ingress/login-quota"
+      ],
+      "archivePaths": [
+        "regression/ingress.jsonl"
+      ]
+    },
+    {
+      "name": "ingress-swap",
+      "result": "PASS",
+      "actual": "exit 0",
+      "acceptance": [
+        "ingress/login-quota"
+      ],
+      "archivePaths": [
+        "regression/ingress-swap.jsonl"
+      ]
+    }
+  ],
+  "verifiedSha256": {
+    "openapi": "751378bbdd02d8f25782a43241ba5bc274cf92e8122b9f06bedabca1bcf98297",
+    "dotnetSdkConsumed": "21220e90b642ac3462ba47e1dabfdbfdebd3a97c007dda0bdae516faaea1914b",
+    "typescriptSdkConsumed": "71ecbfc412d9d6c4d3209d83051be4034d5524db1c235596872384220a992760"
+  },
+  "originals": {
+    "archived": 17,
+    "matchedPriorHashes": 5,
+    "missing": [
+      "Original SAPI-05–07 TRX",
+      "Original SAPI-05–07 SDK archives"
+    ]
+  },
+  "githubSql": {
+    "result": "NOT_VERIFIED",
+    "run": 47536294207,
+    "reason": "Pinned image manifest unknown (125)"
+  }
+}

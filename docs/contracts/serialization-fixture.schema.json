@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Synthetic Serenity serialization specimen",
+  "description": "Test-only wire specimens. This schema describes the canonical SDK payload and response, without defining an HTTP operation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["Name", "Request", "Response"],
+  "properties": {
+    "Name": { "type": "string" },
+    "Request": { "$ref": "#/$defs/Request" },
+    "Response": { "$ref": "#/$defs/Response" }
+  },
+  "$defs": {
+    "Int32": {
+      "type": "integer",
+      "minimum": -2147483648,
+      "maximum": 2147483647
+    },
+    "Int64": {
+      "description": "Numbers through ±2^53, inclusive. Outside that range use a signed decimal string within the Int64 range.",
+      "oneOf": [
+        { "type": "integer", "format": "int64", "minimum": -9007199254740992, "maximum": 9007199254740992 },
+        { "type": "string", "pattern": "^-?[1-9][0-9]{15,18}$" }
+      ]
+    },
+    "Decimal": {
+      "description": "A CLR Decimal wire number. Preserve its numeric lexeme to retain precision and scale in JavaScript.",
+      "type": "number",
+      "format": "decimal"
+    },
+    "Date": { "type": "string", "format": "date" },
+    "Instant": { "type": "string", "format": "date-time" },
+    "Request": {
+      "type": "object",
+      "required": ["Entity"],
+      "additionalProperties": false,
+      "properties": {
+        "Entity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Int32": { "anyOf": [{ "$ref": "#/$defs/Int32" }, { "type": "null" }] },
+            "Sequence": { "anyOf": [{ "$ref": "#/$defs/Int64" }, { "type": "null" }] },
+            "Amount": { "anyOf": [{ "$ref": "#/$defs/Decimal" }, { "type": "null" }] },
+            "BusinessDate": { "anyOf": [{ "$ref": "#/$defs/Date" }, { "type": "null" }] },
+            "CapturedAt": { "anyOf": [{ "$ref": "#/$defs/Instant" }, { "type": "null" }] },
+            "OffsetAt": { "anyOf": [{ "$ref": "#/$defs/Instant" }, { "type": "null" }] },
+            "Enabled": { "type": ["boolean", "null"] },
+            "Count": { "anyOf": [{ "$ref": "#/$defs/Int32" }, { "type": "null" }] },
+            "Text": { "type": ["string", "null"] },
+            "Note": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "Response": {
+      "type": "object",
+      "required": ["Entity"],
+      "additionalProperties": false,
+      "properties": {
+        "Entity": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "Int32": { "$ref": "#/$defs/Int32" },
+            "Sequence": { "$ref": "#/$defs/Int64" },
+            "Amount": { "$ref": "#/$defs/Decimal" },
+            "BusinessDate": { "$ref": "#/$defs/Date" },
+            "CapturedAt": {
+              "$ref": "#/$defs/Instant",
+              "pattern": "\\.[0-9]{3}Z$"
+            },
+            "OffsetAt": {
+              "$ref": "#/$defs/Instant",
+              "pattern": "\\.[0-9]{7}[+-][0-9]{2}:[0-9]{2}$"
+            },
+            "Enabled": { "type": "boolean" },
+            "Count": { "$ref": "#/$defs/Int32" },
+            "Text": { "type": "string" },
+            "Note": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

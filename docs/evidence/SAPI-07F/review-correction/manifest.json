@@ -1,0 +1,405 @@
+{
+  "testedSourceSha": "96870a3bc0666c25b6053a243e75a6f0b6701e24",
+  "testedWorkingTree": "clean",
+  "start": "2026-12-05T22:44:48.5883156+07:00",
+  "end": "2026-12-05T22:50:22.4829468+07:00",
+  "environment": {
+    "sqlServer": "14.0.2150.2",
+    "dotnetSdk": "10.0.404",
+    "node": "v26.13.1",
+    "chrome": "158.0.8127.108",
+    "timeZone": "Asia/Bangkok (UTC+07:00)"
+  },
+  "result": "LOCAL_VERIFIED",
+  "rawAuthorityReceiptEncoding": "UTF-8 without BOM",
+  "rawAuthorityReceipts": [
+    {
+      "file": "authority-1.jsonl",
+      "records": 22,
+      "repositoryBlob": {
+        "eol": "LF",
+        "bytes": 11417,
+        "sha256": "5e33980571619686b61347ca7e364855d5ed659f1bb3102aa03790e91fa30532"
+      },
+      "localArchiveEntry": {
+        "path": "concurrency/authority-1.jsonl",
+        "eol": "CRLF",
+        "bytes": 11439,
+        "sha256": "e0c8de5d1ddc63acb46c282283fcab3fb944aa260ecd17e2ac867126905fe70e"
+      }
+    },
+    {
+      "file": "authority-2.jsonl",
+      "records": 22,
+      "repositoryBlob": {
+        "eol": "LF",
+        "bytes": 11417,
+        "sha256": "5e33980571619686b61347ca7e364855d5ed659f1bb3102aa03790e91fa30532"
+      },
+      "localArchiveEntry": {
+        "path": "concurrency/authority-2.jsonl",
+        "eol": "CRLF",
+        "bytes": 11439,
+        "sha256": "e0c8de5d1ddc63acb46c282283fcab3fb944aa260ecd17e2ac867126905fe70e"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "solution-build",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "logs/build.log"
+      ]
+    },
+    {
+      "name": "tool-restore",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "logs/tools.log"
+      ]
+    },
+    {
+      "name": "full-sql",
+      "result": "PASS",
+      "actual": {
+        "total": 282,
+        "executed": 281,
+        "passed": 281,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 1
+      },
+      "archivePaths": [
+        "test-results/integration.log",
+        "test-results/integration.trx"
+      ]
+    },
+    {
+      "name": "sdk-typescript",
+      "result": "PASS",
+      "actual": {
+        "total": 23,
+        "passed": 23,
+        "failed": 0
+      },
+      "archivePaths": [
+        "test-results/sdk-typescript.log"
+      ]
+    },
+    {
+      "name": "locked-restore",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "logs/restore.log"
+      ]
+    },
+    {
+      "name": "restore-explicit",
+      "result": "PASS",
+      "actual": {
+        "total": 1,
+        "executed": 1,
+        "passed": 1,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/restore.log",
+        "test-results/restore.trx"
+      ]
+    },
+    {
+      "name": "web-probe",
+      "result": "PASS",
+      "actual": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "archivePaths": [
+        "test-results/web-probe.log"
+      ]
+    },
+    {
+      "name": "warehouse-browser-native",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "regression/warehouse.log"
+      ]
+    },
+    {
+      "name": "consumer-exact-archives",
+      "result": "PASS",
+      "actual": {
+        "exitCode": 0,
+        "archives": [
+          "SerenityApi.Sdk.1.7.0.nupkg",
+          "serenity-api-sdk-1.7.0.tgz"
+        ]
+      },
+      "archivePaths": [
+        "regression/administration-archive-proof.log"
+      ]
+    },
+    {
+      "name": "authority-1",
+      "result": "PASS",
+      "actual": {
+        "total": 22,
+        "executed": 22,
+        "passed": 22,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/authority-1.log",
+        "test-results/authority-1.trx"
+      ]
+    },
+    {
+      "name": "integrity-1",
+      "result": "PASS",
+      "actual": {
+        "total": 6,
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/integrity-final-1.log",
+        "test-results/integrity-final-1.trx"
+      ]
+    },
+    {
+      "name": "managed-authorization-1",
+      "result": "PASS",
+      "actual": {
+        "total": 2,
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/managed-authorization-1.log",
+        "test-results/managed-authorization-1.trx"
+      ]
+    },
+    {
+      "name": "pack-typescript",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "sdk-packages/typescript-pack.log"
+      ]
+    },
+    {
+      "name": "pack-dotnet",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "sdk-packages/dotnet-pack.log"
+      ]
+    },
+    {
+      "name": "managed-web-native",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "regression/managed.log"
+      ]
+    },
+    {
+      "name": "authority-2",
+      "result": "PASS",
+      "actual": {
+        "total": 22,
+        "executed": 22,
+        "passed": 22,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/authority-2.log",
+        "test-results/authority-2.trx"
+      ]
+    },
+    {
+      "name": "native-lost-ack",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "regression/native-lost-ack.jsonl"
+      ]
+    },
+    {
+      "name": "integrity-2",
+      "result": "PASS",
+      "actual": {
+        "total": 6,
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/integrity-final-2.log",
+        "test-results/integrity-final-2.trx"
+      ]
+    },
+    {
+      "name": "managed-authorization-2",
+      "result": "PASS",
+      "actual": {
+        "total": 2,
+        "executed": 2,
+        "passed": 2,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/managed-authorization-2.log",
+        "test-results/managed-authorization-2.trx"
+      ]
+    },
+    {
+      "name": "audit",
+      "result": "PASS",
+      "actual": {
+        "total": 6,
+        "executed": 6,
+        "passed": 6,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/audit-final.log",
+        "test-results/audit-final.trx"
+      ]
+    },
+    {
+      "name": "capability",
+      "result": "PASS",
+      "actual": {
+        "total": 5,
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/capability-final.log",
+        "test-results/capability-final.trx"
+      ]
+    },
+    {
+      "name": "ingress",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "regression/ingress.jsonl"
+      ]
+    },
+    {
+      "name": "sdk-dotnet",
+      "result": "PASS",
+      "actual": {
+        "total": 30,
+        "executed": 30,
+        "passed": 30,
+        "failed": 0,
+        "notExecuted": 0,
+        "notRunnable": 0
+      },
+      "archivePaths": [
+        "test-results/sdk-dotnet.log",
+        "test-results/sdk-dotnet.trx"
+      ]
+    },
+    {
+      "name": "openapi-export",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "contract/export.log"
+      ]
+    },
+    {
+      "name": "openapi-byte-match",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "contract/byte-match.log"
+      ]
+    },
+    {
+      "name": "contract-tooling",
+      "result": "PASS",
+      "actual": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "archivePaths": [
+        "contract/tests.log"
+      ]
+    },
+    {
+      "name": "sdk-generated",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "contract/generated.log"
+      ]
+    },
+    {
+      "name": "sdk-fixture",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "contract/fixtures.log"
+      ]
+    },
+    {
+      "name": "ingress-swap",
+      "result": "PASS",
+      "actual": "exit 0",
+      "archivePaths": [
+        "regression/ingress-swap.jsonl"
+      ]
+    }
+  ],
+  "artifact": {
+    "localRelativePath": "artifacts/SAPI-07F/SAPI-07F-review-correction-evidence.zip",
+    "bytes": 289474,
+    "sha256": "fa151048de51681ffc7d4e73ec32ddee25aa0fbe2efa7cc9d72859e2c393e468"
+  },
+  "githubSql": {
+    "result": "NOT_VERIFIED",
+    "run": 47538126496,
+    "sourceSha": "96870a3bc0666c25b6053a243e75a6f0b6701e24",
+    "reason": "Pinned image manifest unknown (125)"
+  },
+  "independentReview": {
+    "reviewedHead": "71b1d9dbad3523616c6e33ebee80ed9989db4c53",
+    "committedReceiptRecordsMatched": 44,
+    "distinctExecutions": "NOT_VERIFIED",
+    "localTrx": "NOT_VERIFIED",
+    "scope": "The reviewer checked receipt contents. The byte-identical JSONL blobs establish deterministic observations. Execution identity is recorded in the local TRX run IDs and timestamps."
+  }
+}

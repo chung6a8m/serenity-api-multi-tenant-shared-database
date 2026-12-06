@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../../scripts/Invalidate-RestoredSessions.sql" CopyToOutputDirectory="PreserveNewest" Link="Invalidate-RestoredSessions.sql" />
+    <None Include="../../docs/evidence/SAPI-00C/warehouse-http.json" CopyToOutputDirectory="PreserveNewest" Link="warehouse-http.json" />
+    <None Include="../../docs/contracts/serialization-fixture.json" CopyToOutputDirectory="PreserveNewest" Link="serialization-fixture.json" />
+    <None Include="../../docs/contracts/serialization-fixture.schema.json" CopyToOutputDirectory="PreserveNewest" Link="serialization-fixture.schema.json" />
+    <None Include="../../docs/contracts/api-v1.openapi.json" CopyToOutputDirectory="PreserveNewest" Link="api-v1.openapi.json" />
+    <PackageReference Include="JsonSchema.Net" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="xunit.v3" />
+    <ProjectReference Include="../../src/SerenityApi.Web/SerenityApi.Web.csproj" />
+    <ProjectReference Include="../../clients/dotnet-sdk/SerenityApi.Sdk.csproj" />
+  </ItemGroup>
+</Project>

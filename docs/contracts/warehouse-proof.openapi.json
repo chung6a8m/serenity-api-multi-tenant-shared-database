@@ -1,0 +1,392 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Warehouse contract proof",
+    "version": "0.0.1",
+    "description": "SAPI-00C read-only specimen. The request schemas cover the exercised subset of native Serenity options. Other framework options are outside this proof. List uses a default page size of 50 and a limit of 200."
+  },
+  "security": [
+    {
+      "WarehouseBearer": []
+    }
+  ],
+  "paths": {
+    "/api/v1/Warehouse/List": {
+      "post": {
+        "operationId": "WarehouseList",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Warehouse data",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehousePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing scope or Warehouse read permission",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/Warehouse/Retrieve": {
+      "post": {
+        "operationId": "WarehouseRetrieve",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Warehouse data",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid bearer token",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              },
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Missing scope or Warehouse read permission",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Warehouse record not found",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "WarehouseBearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Access token issued for warehouse-api with scope warehouse.read."
+      }
+    },
+    "schemas": {
+      "ListInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "Skip": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "Take": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "ExcludeTotalCount": {
+            "type": "boolean",
+            "description": "The proof sends false to request the total count."
+          }
+        }
+      },
+      "RetrieveInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "EntityId"
+        ],
+        "properties": {
+          "EntityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ExcludeColumns": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Note"
+              ]
+            }
+          }
+        }
+      },
+      "WarehouseRow": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "WarehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Code": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "Name": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "Note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Omitted when null or excluded by field selection."
+          }
+        }
+      },
+      "WarehousePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "Entities",
+          "TotalCount",
+          "Skip",
+          "Take"
+        ],
+        "properties": {
+          "Entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarehouseRow"
+            }
+          },
+          "TotalCount": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "Skip": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "Take": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          }
+        }
+      },
+      "WarehouseDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "Entity"
+        ],
+        "properties": {
+          "Entity": {
+            "$ref": "#/components/schemas/WarehouseRow"
+          }
+        }
+      },
+      "ServiceFailure": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "Error"
+        ],
+        "properties": {
+          "Error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "Code",
+              "Message"
+            ],
+            "properties": {
+              "Code": {
+                "type": "string"
+              },
+              "Message": {
+                "type": "string"
+              },
+              "Arguments": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

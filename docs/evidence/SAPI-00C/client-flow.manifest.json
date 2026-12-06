@@ -1,0 +1,22 @@
+{
+  "sourceCommit": "189bce5fe5b60d02bdfa7abf54fff372388919d3",
+  "startedAt": "2026-12-04T18:07:11.0150235+07:00",
+  "completedAt": "2026-12-04T18:07:24.5136497+07:00",
+  "command": "node scripts/contract-client-proof.mjs",
+  "exitCode": 0,
+  "provenance": "LOCAL_VERIFIED",
+  "environment": {
+    "os": "Windows x64 build 26300",
+    "dotnetSdk": "10.0.404",
+    "aspnetCore": "10.0.15",
+    "sqlServer": "2017 Developer 14.0.2150.2",
+    "node": "26.13.1",
+    "chrome": "158.0.8127.89"
+  },
+  "artifact": {
+    "path": "client-flow.txt",
+    "format": "UTF-8 without BOM, LF",
+    "content": "Complete proof runner stdout with line endings normalized to LF",
+    "sha256": "ec96c4c1d594a1d4a92fc877fc4e4b3206b74301894e227b93ba77190cbe529a"
+  }
+}

@@ -1,0 +1,139 @@
+name: Bootstrap and authentication proofs
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  bootstrap:
+    runs-on: ubuntu-24.04
+    env:
+      # Synthetic CI only. CU28's previously working digest and tag now return manifest unknown.
+      # Candidate from MCR's Docker Image listing; keep an immutable registry digest.
+      SQL_IMAGE: mcr.microsoft.com/mssql/server:2022-CU27-GDR1-ubuntu-22.04@sha256:cf8f0ab2ebe61feec2eed2629061a07d247f791c2a8ddda74a4ac9f06a291718
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Resolve and verify SQL Server image
+        shell: bash
+        run: |
+          mkdir -p artifacts/bootstrap
+          # Resolve before building so an unavailable pin fails early.
+          docker pull --platform linux/amd64 "$SQL_IMAGE" 2>&1 | tee artifacts/bootstrap/sql-image-pull.txt
+          docker image inspect --format 'Image ID: {{.Id}}; platform: {{.Os}}/{{.Architecture}}; repository digests: {{json .RepoDigests}}' \
+            "$SQL_IMAGE" | tee artifacts/bootstrap/sql-image.txt
+          actual_platform="$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$SQL_IMAGE")"
+          expected_repo_digest="mcr.microsoft.com/mssql/server@${SQL_IMAGE##*@}"
+          if [[ "$actual_platform" != linux/amd64 ]] ||
+             ! docker image inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$SQL_IMAGE" | grep -Fxq "$expected_repo_digest"; then
+            echo "::error::SQL Server image repository digest or platform mismatch."
+            exit 1
+          fi
+      - uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5
+        with:
+          global-json-file: global.json
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '26.13.1'
+          package-manager-cache: false
+      - name: Restore and build
+        shell: bash
+        run: |
+          mkdir -p artifacts/bootstrap
+          dotnet --info | tee artifacts/bootstrap/sdk.txt
+          dotnet tool restore | tee artifacts/bootstrap/tools.txt
+          dotnet restore SerenityApi.slnx --locked-mode | tee artifacts/bootstrap/restore.txt
+          dotnet build SerenityApi.slnx --no-restore | tee artifacts/bootstrap/build.txt
+      - name: Publish the framework-dependent host
+        shell: pwsh
+        run: |
+          ./scripts/Publish-SapiHost.ps1 -OutputDirectory artifacts/sapi-host
+          Copy-Item artifacts/sapi-host/package-manifest.json artifacts/bootstrap/package-manifest.json
+      - name: Verify host OpenAPI and generated SDKs
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          dotnet src/SerenityApi.Web/bin/Debug/net10.0/SerenityApi.Web.dll \
+            --export-openapi artifacts/bootstrap/api-v1.openapi.json \
+            --environment Development --Authentication:EnableProofClient=true
+          cmp docs/contracts/api-v1.openapi.json artifacts/bootstrap/api-v1.openapi.json
+          sha256sum artifacts/bootstrap/api-v1.openapi.json | tee artifacts/bootstrap/api-v1.sha256
+          node --test scripts/api-contract.test.mjs
+          node scripts/api-contract.mjs check
+          node scripts/sdk-fixture.mjs check
+          if [[ -n "$BASE_SHA" ]]; then
+            git cat-file -e "$BASE_SHA^{commit}"
+            if git cat-file -e "$BASE_SHA:docs/contracts/api-v1.openapi.json" 2>/dev/null; then
+              git show "$BASE_SHA:docs/contracts/api-v1.openapi.json" > artifacts/bootstrap/base-api-v1.openapi.json
+              node scripts/api-contract.mjs compare artifacts/bootstrap/base-api-v1.openapi.json \
+                docs/contracts/api-v1.openapi.json docs/contracts/api-v1.transitions.json
+            fi
+          fi
+      - name: Test standalone SDKs
+        shell: bash
+        run: |
+          npm --prefix clients/typescript-sdk ci --ignore-scripts
+          npm --prefix clients/typescript-sdk test | tee artifacts/bootstrap/typescript-sdk-tests.txt
+          dotnet test --project tests/SerenityApi.SdkTests/SerenityApi.SdkTests.csproj \
+            --no-restore --no-build | tee artifacts/bootstrap/dotnet-sdk-tests.txt
+      - name: Pack standalone SDKs
+        shell: bash
+        run: |
+          mkdir -p artifacts/bootstrap/sdk-packs
+          npm pack ./clients/typescript-sdk --pack-destination artifacts/bootstrap/sdk-packs
+          dotnet pack clients/dotnet-sdk/SerenityApi.Sdk.csproj -c Debug --no-restore --no-build -o artifacts/bootstrap/sdk-packs
+      - name: Build web probe
+        shell: bash
+        run: |
+          node --version | tee artifacts/bootstrap/web-probe-node.txt
+          npm --prefix clients/web-probe ci --ignore-scripts | tee artifacts/bootstrap/web-probe-restore.txt
+          npm --prefix clients/web-probe run build | tee artifacts/bootstrap/web-probe-build.txt
+          npm --prefix clients/web-probe test | tee artifacts/bootstrap/web-probe-tests.txt
+      - name: Build .NET probe
+        shell: bash
+        run: |
+          dotnet restore clients/dotnet-probe/SerenityApi.DotnetProbe.csproj --locked-mode | tee artifacts/bootstrap/dotnet-probe-restore.txt
+          dotnet build clients/dotnet-probe/SerenityApi.DotnetProbe.csproj --no-restore | tee artifacts/bootstrap/dotnet-probe-build.txt
+      - name: Run suite with SQL Server
+        shell: bash
+        run: |
+          export MSSQL_SA_PASSWORD="Aa1!$(openssl rand -hex 20)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          export SQLCMDPASSWORD="$MSSQL_SA_PASSWORD"
+          docker run --pull=never --platform linux/amd64 --detach --name sapi-bootstrap-db --publish 127.0.0.1:1433:1433 \
+            --env ACCEPT_EULA=Y --env MSSQL_PID=Developer --env MSSQL_SA_PASSWORD "$SQL_IMAGE"
+          trap 'docker rm --force sapi-bootstrap-db >/dev/null' EXIT
+          for attempt in {1..30}; do
+            if docker exec --env SQLCMDPASSWORD sapi-bootstrap-db /opt/mssql-tools18/bin/sqlcmd \
+                -S localhost -U sa -C -b -l 3 -Q "SET NOCOUNT ON; SELECT SERVERPROPERTY('ProductVersion'), SERVERPROPERTY('Edition');" \
+                > artifacts/bootstrap/sql.txt 2>&1; then
+              cat artifacts/bootstrap/sql.txt
+              break
+            fi
+            if [ "$attempt" -eq 30 ]; then
+              cat artifacts/bootstrap/sql.txt
+              exit 1
+            fi
+            sleep 2
+          done
+          export SAPI_SQL_TEST_CONNECTION="Server=tcp:127.0.0.1,1433;Database=master;User ID=sa;Password=$MSSQL_SA_PASSWORD;Encrypt=True;TrustServerCertificate=True"
+          dotnet test --project tests/SerenityApi.IntegrationTests/SerenityApi.IntegrationTests.csproj \
+            --no-restore --no-build | tee artifacts/bootstrap/tests.txt
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        if: always()
+        with:
+          name: sapi-bootstrap
+          path: artifacts/bootstrap/
+          retention-days: 14
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: sapi-host
+          path: artifacts/sapi-host/
+          retention-days: 14
