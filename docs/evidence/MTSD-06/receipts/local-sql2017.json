@@ -1,0 +1,430 @@
+[
+  {
+    "Scenario": "warehouse-load-and-plan",
+    "Kind": "http-sql",
+    "Observed": {
+      "TotalRowsSeeded": 8000,
+      "StatusOk": 48,
+      "ParallelRequestsPerWave": 24,
+      "RestartCount": 1,
+      "ElapsedMilliseconds": 280.4544,
+      "BaselineLogicalReads": 166,
+      "QualifiedLogicalReads": 6,
+      "Index": "IX_Warehouses_Tenant_Name",
+      "PlanOperator": "Index Seek"
+    }
+  },
+  {
+    "Scenario": "tenant-development-routes",
+    "Kind": "route-inventory",
+    "Observed": [
+      "GET /Account/ChangePassword",
+      "GET /Account/Login",
+      "GET /Account/Logout",
+      "GET /api/v1/me",
+      "GET /api/v1/sessions",
+      "GET /api/v2/me",
+      "GET /api/v2/tenant-context",
+      "GET /connect/authorize",
+      "GET /health/live",
+      "GET /health/ready",
+      "GET /openapi/api-v1.json",
+      "GET /openapi/api-v2.json",
+      "GET /openapi/warehouse-proof.json",
+      "POST /Account/ChangePassword",
+      "POST /Account/Login",
+      "POST /Account/Logout",
+      "POST /api/v1/Administration/Permission/List",
+      "POST /api/v1/Administration/Permission/Tree",
+      "POST /api/v1/Administration/Role/Create",
+      "POST /api/v1/Administration/Role/Delete",
+      "POST /api/v1/Administration/Role/List",
+      "POST /api/v1/Administration/Role/Lookup",
+      "POST /api/v1/Administration/Role/Reference",
+      "POST /api/v1/Administration/Role/Retrieve",
+      "POST /api/v1/Administration/Role/Update",
+      "POST /api/v1/Administration/RolePermission/List",
+      "POST /api/v1/Administration/RolePermission/Update",
+      "POST /api/v1/Administration/User/Create",
+      "POST /api/v1/Administration/User/Delete",
+      "POST /api/v1/Administration/User/List",
+      "POST /api/v1/Administration/User/Retrieve",
+      "POST /api/v1/Administration/User/SetPassword",
+      "POST /api/v1/Administration/User/Update",
+      "POST /api/v1/Administration/UserPermission/Effective",
+      "POST /api/v1/Administration/UserPermission/List",
+      "POST /api/v1/Administration/UserPermission/ListRolePermissions",
+      "POST /api/v1/Administration/UserPermission/Update",
+      "POST /api/v1/Administration/UserRole/List",
+      "POST /api/v1/Administration/UserRole/Update",
+      "POST /api/v1/Warehouse/Create",
+      "POST /api/v1/Warehouse/Delete",
+      "POST /api/v1/Warehouse/List",
+      "POST /api/v1/Warehouse/Lookup",
+      "POST /api/v1/Warehouse/Retrieve",
+      "POST /api/v1/Warehouse/Update",
+      "POST /api/v1/sessions/revoke",
+      "POST /api/v1/sessions/revoke-all",
+      "POST /api/v2/Administration/Membership/List",
+      "POST /api/v2/Administration/Membership/SetActive",
+      "POST /api/v2/Administration/Membership/SetPermissions",
+      "POST /api/v2/Administration/Membership/SetRoles",
+      "POST /api/v2/Administration/Role/Create",
+      "POST /api/v2/Administration/Role/List",
+      "POST /api/v2/Administration/Role/Lookup",
+      "POST /api/v2/Administration/Role/Reference",
+      "POST /api/v2/Administration/Role/SetPermissions",
+      "POST /api/v2/Warehouse/List",
+      "POST /api/v2/Warehouse/Lookup",
+      "POST /api/v2/Warehouse/Retrieve",
+      "POST /connect/authorize",
+      "POST /connect/token"
+    ]
+  },
+  {
+    "Scenario": "tenant-cutover-routes",
+    "Kind": "route-inventory",
+    "Observed": [
+      "GET /Account/ChangePassword",
+      "GET /Account/Login",
+      "GET /Account/Logout",
+      "GET /api/v1/me",
+      "GET /api/v1/sessions",
+      "GET /api/v2/me",
+      "GET /api/v2/tenant-context",
+      "GET /connect/authorize",
+      "GET /health/live",
+      "GET /health/ready",
+      "GET /openapi/api-v2.json",
+      "GET /openapi/warehouse-proof.json",
+      "POST /Account/ChangePassword",
+      "POST /Account/Login",
+      "POST /Account/Logout",
+      "POST /api/v1/Administration/Permission/List",
+      "POST /api/v1/Administration/Permission/Tree",
+      "POST /api/v1/Administration/Role/Create",
+      "POST /api/v1/Administration/Role/Delete",
+      "POST /api/v1/Administration/Role/List",
+      "POST /api/v1/Administration/Role/Lookup",
+      "POST /api/v1/Administration/Role/Reference",
+      "POST /api/v1/Administration/Role/Retrieve",
+      "POST /api/v1/Administration/Role/Update",
+      "POST /api/v1/Administration/RolePermission/List",
+      "POST /api/v1/Administration/RolePermission/Update",
+      "POST /api/v1/Administration/User/Create",
+      "POST /api/v1/Administration/User/Delete",
+      "POST /api/v1/Administration/User/List",
+      "POST /api/v1/Administration/User/Retrieve",
+      "POST /api/v1/Administration/User/SetPassword",
+      "POST /api/v1/Administration/User/Update",
+      "POST /api/v1/Administration/UserPermission/Effective",
+      "POST /api/v1/Administration/UserPermission/List",
+      "POST /api/v1/Administration/UserPermission/ListRolePermissions",
+      "POST /api/v1/Administration/UserPermission/Update",
+      "POST /api/v1/Administration/UserRole/List",
+      "POST /api/v1/Administration/UserRole/Update",
+      "POST /api/v1/sessions/revoke",
+      "POST /api/v1/sessions/revoke-all",
+      "POST /api/v2/Administration/Membership/List",
+      "POST /api/v2/Administration/Membership/SetActive",
+      "POST /api/v2/Administration/Membership/SetPermissions",
+      "POST /api/v2/Administration/Membership/SetRoles",
+      "POST /api/v2/Administration/Role/Create",
+      "POST /api/v2/Administration/Role/List",
+      "POST /api/v2/Administration/Role/Lookup",
+      "POST /api/v2/Administration/Role/Reference",
+      "POST /api/v2/Administration/Role/SetPermissions",
+      "POST /api/v2/Warehouse/Create",
+      "POST /api/v2/Warehouse/Delete",
+      "POST /api/v2/Warehouse/List",
+      "POST /api/v2/Warehouse/Lookup",
+      "POST /api/v2/Warehouse/Retrieve",
+      "POST /api/v2/Warehouse/Update",
+      "POST /connect/authorize",
+      "POST /connect/token"
+    ]
+  },
+  {
+    "Scenario": "parallel-tenant-admin-writes",
+    "Kind": "http-sql",
+    "Observed": {
+      "StatusOk": 8,
+      "Roles": 8,
+      "PermissionRevision": 8,
+      "AuditRows": 8
+    }
+  },
+  {
+    "Scenario": "lock-refresh-wait",
+    "Kind": "sql-dmv",
+    "Observed": {
+      "WaitingSpid": 70,
+      "BlockingSpid": 59,
+      "WaitType": "LCK_M_S",
+      "WaitMilliseconds": 3
+    }
+  },
+  {
+    "Scenario": "warehouse-cutover",
+    "Kind": "http-sql",
+    "Observed": {
+      "TenantA": "4d7cfd53-4043-4416-a5db-c14e3bbeb7e7",
+      "TenantB": "995415d9-92b5-4979-9ceb-e3d8e41b7ae0",
+      "WarehouseA": "c7d2da00-f72f-4246-b5cb-ea52007a093d",
+      "WarehouseB": "98ad4a8a-5a96-41b1-ba6f-e2ad218e21af",
+      "Before": 503,
+      "ReadinessMismatch": 503,
+      "Duplicate": 409,
+      "CrossUpdate": 404,
+      "CrossDelete": 404,
+      "NullTenant": 515,
+      "WrongParent": 547,
+      "TenantChange": 51132,
+      "ConcurrentUpdates": [
+        200,
+        409
+      ]
+    }
+  },
+  {
+    "Scenario": "restored-tenant-families",
+    "Kind": "http-sql",
+    "Observed": {
+      "OnlineGateSqlError": 51041,
+      "RestoredPriorAccessStatus": 200,
+      "TenantFamiliesRevoked": 2,
+      "StaleAccessStatus": 401,
+      "StaleRefreshError": "invalid_grant",
+      "ReauthorizedStatus": 200
+    }
+  },
+  {
+    "Scenario": "backup-checksum",
+    "Kind": "sql",
+    "Observed": {
+      "Test": "RestoredTenantSessionFamiliesRequireOfflineInvalidation",
+      "Count": 1,
+      "Sha256": "EEBACDF417FE80720E82C3F7E09E63DE4A2BBE3DC191980E152B1A75981AA89D",
+      "DbccCheckDb": "PASS"
+    }
+  },
+  {
+    "Scenario": "tenant-contract-profile",
+    "Kind": "http",
+    "Observed": {
+      "StatusCode": 200,
+      "Body": {
+        "Subject": "44",
+        "DisplayName": "sapi-tenant-a-9ef42a0ae191403ab043b9e70aa4755f",
+        "ActiveTenantId": "97807a2d-553f-433d-b7f8-3da1c5f3c511",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "PermissionRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "97807a2d-553f-433d-b7f8-3da1c5f3c511",
+            "Name": "Tenant A"
+          }
+        ],
+        "Permissions": [],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "backup-checksum",
+    "Kind": "sql",
+    "Observed": {
+      "Test": "PreUpgradeBackupRestoresLegacySchemaAndWarehouseChecksum",
+      "Count": 1,
+      "Sha256": "847BF1CC57DF4F2179B1107FA1E1C1036B9F824113F05C5E003E8F611E2A4F31",
+      "DbccCheckDb": "PASS"
+    }
+  },
+  {
+    "Scenario": "backup-checksum",
+    "Kind": "sql",
+    "Observed": {
+      "Test": "PreCutoverBackupRestoresTenantAssignmentAndNullableSchema",
+      "Count": 2,
+      "Sha256": "48B60896D89A948391B7196C23ABCFA187AFBF0C3E1557A4EA3606B0ED133D4F",
+      "DbccCheckDb": "PASS"
+    }
+  },
+  {
+    "Scenario": "legacy-development-routes",
+    "Kind": "route-inventory",
+    "Observed": [
+      "GET /Account/ChangePassword",
+      "POST /Account/ChangePassword",
+      "GET /Account/Login",
+      "POST /Account/Login",
+      "GET /Account/Logout",
+      "POST /Account/Logout",
+      "POST /api/v1/Administration/Permission/List",
+      "POST /api/v1/Administration/Permission/Tree",
+      "POST /api/v1/Administration/Role/Create",
+      "POST /api/v1/Administration/Role/Delete",
+      "POST /api/v1/Administration/Role/List",
+      "POST /api/v1/Administration/Role/Lookup",
+      "POST /api/v1/Administration/Role/Reference",
+      "POST /api/v1/Administration/Role/Retrieve",
+      "POST /api/v1/Administration/Role/Update",
+      "POST /api/v1/Administration/RolePermission/List",
+      "POST /api/v1/Administration/RolePermission/Update",
+      "POST /api/v1/Administration/User/Create",
+      "POST /api/v1/Administration/User/Delete",
+      "POST /api/v1/Administration/User/List",
+      "POST /api/v1/Administration/User/Retrieve",
+      "POST /api/v1/Administration/User/SetPassword",
+      "POST /api/v1/Administration/User/Update",
+      "POST /api/v1/Administration/UserPermission/Effective",
+      "POST /api/v1/Administration/UserPermission/List",
+      "POST /api/v1/Administration/UserPermission/ListRolePermissions",
+      "POST /api/v1/Administration/UserPermission/Update",
+      "POST /api/v1/Administration/UserRole/List",
+      "POST /api/v1/Administration/UserRole/Update",
+      "GET /api/v1/me",
+      "GET /api/v1/sessions",
+      "POST /api/v1/sessions/revoke",
+      "POST /api/v1/sessions/revoke-all",
+      "POST /api/v1/Warehouse/Create",
+      "POST /api/v1/Warehouse/Delete",
+      "POST /api/v1/Warehouse/List",
+      "POST /api/v1/Warehouse/Lookup",
+      "POST /api/v1/Warehouse/Retrieve",
+      "POST /api/v1/Warehouse/Update",
+      "GET /connect/authorize",
+      "POST /connect/authorize",
+      "POST /connect/token",
+      "GET /health/live",
+      "GET /health/ready",
+      "GET /openapi/api-v1.json",
+      "GET /openapi/warehouse-proof.json"
+    ]
+  },
+  {
+    "Scenario": "default-routes",
+    "Kind": "route-inventory",
+    "Observed": {
+      "environment": "Development",
+      "enableProof": false,
+      "Routes": [
+        "GET /health/live"
+      ]
+    }
+  },
+  {
+    "Scenario": "default-routes",
+    "Kind": "route-inventory",
+    "Observed": {
+      "environment": "Production",
+      "enableProof": true,
+      "Routes": [
+        "GET /health/live"
+      ]
+    }
+  },
+  {
+    "Scenario": "managed-routes",
+    "Kind": "route-inventory",
+    "Observed": [
+      "GET /Account/ChangePassword",
+      "POST /Account/ChangePassword",
+      "GET /Account/Login",
+      "POST /Account/Login",
+      "GET /Account/Logout",
+      "POST /Account/Logout",
+      "POST /api/v1/Administration/Permission/List",
+      "POST /api/v1/Administration/Permission/Tree",
+      "POST /api/v1/Administration/Role/Create",
+      "POST /api/v1/Administration/Role/Delete",
+      "POST /api/v1/Administration/Role/List",
+      "POST /api/v1/Administration/Role/Lookup",
+      "POST /api/v1/Administration/Role/Reference",
+      "POST /api/v1/Administration/Role/Retrieve",
+      "POST /api/v1/Administration/Role/Update",
+      "POST /api/v1/Administration/RolePermission/List",
+      "POST /api/v1/Administration/RolePermission/Update",
+      "POST /api/v1/Administration/User/Create",
+      "POST /api/v1/Administration/User/Delete",
+      "POST /api/v1/Administration/User/List",
+      "POST /api/v1/Administration/User/Retrieve",
+      "POST /api/v1/Administration/User/SetPassword",
+      "POST /api/v1/Administration/User/Update",
+      "POST /api/v1/Administration/UserPermission/Effective",
+      "POST /api/v1/Administration/UserPermission/List",
+      "POST /api/v1/Administration/UserPermission/ListRolePermissions",
+      "POST /api/v1/Administration/UserPermission/Update",
+      "POST /api/v1/Administration/UserRole/List",
+      "POST /api/v1/Administration/UserRole/Update",
+      "GET /api/v1/me",
+      "GET /api/v1/sessions",
+      "POST /api/v1/sessions/revoke",
+      "POST /api/v1/sessions/revoke-all",
+      "POST /api/v1/Warehouse/Create",
+      "POST /api/v1/Warehouse/Delete",
+      "POST /api/v1/Warehouse/List",
+      "POST /api/v1/Warehouse/Lookup",
+      "POST /api/v1/Warehouse/Retrieve",
+      "POST /api/v1/Warehouse/Update",
+      "GET /connect/authorize",
+      "POST /connect/authorize",
+      "POST /connect/token",
+      "GET /health/live",
+      "GET /health/ready"
+    ]
+  },
+  {
+    "Scenario": "published-web-cutover",
+    "Kind": "https-client",
+    "Observed": {
+      "proof": "web",
+      "browser": "158.0.8127.108",
+      "tenantA": "1ef881af-3bc3-4660-a598-e52536f765ce",
+      "tenantB": "30fd3f8a-711c-42d8-a65f-13a2af6b3812",
+      "cutover": true,
+      "warehouseCounts": [
+        1,
+        2
+      ],
+      "draftCleared": true,
+      "wire": [
+        [
+          "/api/v2/me",
+          200
+        ],
+        [
+          "/api/v2/Warehouse/Lookup",
+          200
+        ],
+        [
+          "/api/v2/me",
+          200
+        ],
+        [
+          "/api/v2/Warehouse/Lookup",
+          200
+        ]
+      ]
+    }
+  },
+  {
+    "Scenario": "published-native-cutover",
+    "Kind": "https-client",
+    "Observed": {
+      "proof": "native",
+      "tenantA": "1ef881af-3bc3-4660-a598-e52536f765ce",
+      "tenantB": "30fd3f8a-711c-42d8-a65f-13a2af6b3812",
+      "cutover": true,
+      "warehouseCounts": [
+        1,
+        2
+      ],
+      "pkce": "S256"
+    }
+  }
+]

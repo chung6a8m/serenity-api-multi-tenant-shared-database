@@ -1,0 +1,37 @@
+{
+  "DestinationRepository": "chung6a8m/serenity-api-multi-tenant-shared-database",
+  "PinnedSourceRepository": "chung6a8m/serenity-api",
+  "PinnedSourceCommit": "288a1c714e9f9d206705ef6227654c017e6a33fd",
+  "InitialDefaultBranchCommit": "be1552d073070db712e956f0de3204a06fd3b936",
+  "SourceCommit": "14084b74b3fdc462698035234b9bb71dc4bfac94",
+  "SourceTree": "d7ed05034f1ef8bb50bc065d5c8e81945822440f",
+  "ReleaseProductVersion": "1.0.0+14084b74b3fdc462698035234b9bb71dc4bfac94",
+  "ReleaseHostSha256": "d606bcee311919ba7c9eb88d169044266c51327f4b237a1f8814cdcf18881697",
+  "NativeProbeSha256": "53b262718946222c4eee92c1d65e289bd511fb7e7ee0124a5ca9b43366abde83",
+  "DependencyLockSha256": {
+    "Directory.Packages.props": "dd40d59b497210f9e233ca02b503d590f069652fa4e5632814c11f49e69bf98b",
+    "clients/dotnet-probe/packages.lock.json": "0a435beec332ffa2bb7b2e999a6401f7aaad082dba3a762edd52c2ae12ef3f98",
+    "clients/dotnet-sdk/packages.lock.json": "1624731bf151ec2ac6993023046a4abbac7c6ddc71ed2e242e8285bbc69d561e",
+    "clients/typescript-sdk/package-lock.json": "a1935e8c6e2285a4d9ad8a9915a21202d9a87806b4d35268fa756737be1e8afe",
+    "clients/web-probe/package-lock.json": "3603552049013645bf51794042cfa85e1bfc2a963fa5967eecdc02baa19a778a",
+    "global.json": "ad9663fdd9483ae13e3a4b3b213308ea9b197e7d31c05c287d56f8df3ff4ca95",
+    "src/SerenityApi.Web/packages.lock.json": "5bd4f08b6137c5f6f6f9698a0fbf50254261d5ba4208bf0aa6ff836083cd850d",
+    "tests/SerenityApi.IntegrationTests/packages.lock.json": "e5b2b3aee068e210c4b128c38ec5bc27af716723a1611d08501f9ece646ead9f",
+    "tests/SerenityApi.SdkTests/packages.lock.json": "3824882e401d5ae500761d9a38b65d2ad9c852eefc946f5664af29f64de04ed6"
+  },
+  "RestoredNuGetSha256": {
+    "serenity.extensions/10.12.0": "e160d6a7883709daba9274478209dec9088df211a1b9e2c02b42beace3982bd2",
+    "serenity.net.web/10.12.0": "702531e4377a635c6f64a68d80aefb94862b157718029ea8a14ac80ae486891e",
+    "serenity.net.services/10.12.0": "4ae537e1fb70fcdde709ae8e6dd108f40c647f0933612eb29daf2444eed6e82c",
+    "openiddict.entityframeworkcore/7.10.1": "959cf850a3e69dc9d3749e29c13b09720e4ae5ca33b77b0a0b5c30ab00078da6",
+    "openiddict.server.aspnetcore/7.10.1": "4d655de93c93d5f76e8ff212d35d4caa6f41b87138aca35a1b084670f00d6399",
+    "openiddict.validation.aspnetcore/7.10.1": "dc775c78726d93512e73ca30c90bb98da6af00b75bb6b181f921d38e88f08fc7",
+    "openiddict.validation.serverintegration/7.10.1": "691bca2f47a8da6a7725e8ba9c40488afea9b0457be48ba31e8b8f226a3190e2",
+    "fluentmigrator.runner.sqlserver/8.0.1": "66207eb2eee24d56a5df6c921ec89c43640f56aa54ed565dc63bd5e0ab4511a1"
+  },
+  "ExportedContractsSha256": {
+    "docs/contracts/api-v1.openapi.json": "212f8868d9747f66d021c97dab1b8750cd1e5a13146a94c8488aa938e7c66a0e",
+    "docs/contracts/api-v2.openapi.json": "b73d06638417bbfc84b6c8a88a594d825d5cfe28871061ba614f351b41021e51"
+  },
+  "CiStatus": "NOT_VERIFIED"
+}

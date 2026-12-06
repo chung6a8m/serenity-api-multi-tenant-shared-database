@@ -4,7 +4,7 @@
 
 Dự án kế thừa nguyên trạng baseline `serenity-api` tại commit `288a1c714e9f9d206705ef6227654c017e6a33fd` để phát triển Web API + independent clients đa tenant **trên một SQL Server shared database**. Xem [Multi-tenant project index](docs/tenancy/README.md), [ADR](docs/tenancy/ADR-001-shared-database.md), [roadmap](docs/tenancy/roadmap.md) và [acceptance](docs/tenancy/acceptance.md).
 
-> **Trạng thái:** baseline import đã khớp 412/412 Git blob; **runtime multi-tenancy chưa triển khai/NOT_VERIFIED**. Nội dung SAPI bên dưới được giữ làm baseline tham chiếu và các link/evidence đã ghi thuộc repository nguồn, không phải proof của repository mới.
+> **Trạng thái MTSD:** luồng hai tenant có trên profile Development proof, gồm tenant auth, Warehouse, Administration, OpenAPI v2 và SDK. Default và managed giữ v2 đóng. Xem trạng thái kiểm chứng và quyết định activation trong [roadmap MTSD](docs/tenancy/roadmap.md). Các hồ sơ SAPI bên dưới là bằng chứng lịch sử của repository nguồn.
 
 ---
 

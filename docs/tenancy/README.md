@@ -1,6 +1,6 @@
-# Multi-tenant shared-database — hồ sơ dự án
+﻿# Multi-tenant shared-database — hồ sơ dự án
 
-> **Phạm vi đã chọn:** nhiều tenant cùng một SQL Server database. Baseline mã nguồn đến từ `chung6a8m/serenity-api` tại commit `288a1c714e9f9d206705ef6227654c017e6a33fd`. Warehouse và Administration hiện phục vụ single-tenant. Tenant authority A/B có profile kiểm chứng Development riêng.
+> **Phạm vi đã chọn:** nhiều tenant cùng một SQL Server database. Baseline mã nguồn đến từ `chung6a8m/serenity-api` tại commit `288a1c714e9f9d206705ef6227654c017e6a33fd`. Tenant authority, Warehouse và Administration v2 dùng profile Development proof. Các profile default và managed giữ các route tenant đóng.
 
 ## Điểm bắt đầu
 
@@ -10,6 +10,8 @@
 4. [Codex implementation brief](codex-brief.md): chỉ dẫn triển khai increment độc lập.
 5. [Warehouse upgrade rehearsal](upgrade-rehearsal.md): inventory single-tenant, backfill và phục hồi trước cutover.
 6. [Tenant authority proof](tenant-auth-proof.md): PKCE, bearer, refresh và SQL authority trong MTSD-02A.
+
+7. [Release verification](release-verification.md): kiểm chứng local, release barrier, restore, kiểm kê route và giới hạn của lần kiểm chứng.
 
 Đây là repo **độc lập**. Không sửa `chung6a8m/serenity-api`; các tài liệu `docs/evidence/SAPI-*` được import là **lịch sử kiểm chứng của repo nguồn**, không phải kết quả tenant isolation của repo này.
 
