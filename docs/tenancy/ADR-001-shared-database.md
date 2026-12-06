@@ -1,4 +1,4 @@
-# ADR-001 — Multi-tenant trong shared SQL Server database
+﻿# ADR-001 — Multi-tenant trong shared SQL Server database
 
 Ngày: 2026-12-06 (Asia/Bangkok)  
 Trạng thái: **ACCEPTED — mô hình shared database theo yêu cầu chủ dự án**; chi tiết mapping bên dưới là thiết kế triển khai đề xuất, còn phải kiểm chứng và có thể điều chỉnh bằng ADR tiếp theo.  
@@ -26,9 +26,10 @@ Mô hình tổ chức ưu tiên: `System → Organization → Tenant`. Đây là
 
 ### Schema đề xuất (không tự coi là migration đã chạy)
 
-- `Organizations(OrganizationId, Code, Name, IsActive, ...)`.
-- `Tenants(TenantId, OrganizationId, Code, Name, Status, SecurityRevision, ...)`.
-- `TenantMemberships(TenantId, UserId, IsActive, SecurityRevision, ...); UNIQUE (TenantId, UserId)`.
+- MTSD-01A dùng `uniqueidentifier` cho `OrganizationId` và `TenantId`, do bên ghi phía server cấp. `Organizations.Code` duy nhất toàn catalog. `Tenants.Code` duy nhất trong từng `OrganizationId`, theo collation của database.
+- `TenantMemberships` dùng khóa chính `(TenantId, UserId)` và index `(UserId, TenantId)` để tra tenant theo global user ID. FK tới organization, tenant và user đều chặn xóa khi còn bản ghi tham chiếu.
+- Cả ba bảng có `IsActive` mặc định tắt. `Tenants` và `TenantMemberships` có `SecurityRevision` kiểu `bigint`, mặc định `0` và cấm giá trị âm. Phần ghi cập nhật trạng thái và revision theo quy tắc của increment thực thi authority.
+- Audit mỗi bảng dùng `InsertDate` UTC do SQL mặc định, cùng `InsertUserId`, `UpdateDate` và `UpdateUserId` tùy chọn do bên ghi điền. Audit actor lưu ID tại thời điểm ghi, không tham gia khóa ngoại membership.
 - `Warehouses.TenantId uniqueidentifier NOT NULL` với FK về `Tenants`; thay unique `Code` toàn cục bằng unique `(TenantId, Code)`; bổ sung index `(TenantId, WarehouseId)` phục vụ kiểm chứng liên kết.
 - Với bảng cha–con, FK phải đồng thời kiểm soát `TenantId` và key cha; chỉ kiểm tra FK theo ID toàn cục là chưa đủ.
 - Các bảng role/grant phải có quy tắc schema rõ ràng giữa *platform-only* và *tenant-bound*, including unique indexes, FK và chống role/grant cross-tenant. Không áp dụng nullable `TenantId` bừa bãi vào từng bảng mà không chứng minh được tính nhất quán tham chiếu.
@@ -67,6 +68,7 @@ Baseline hiện **đóng** nhiều bề mặt Serene (`/Services/Administration/
 Giữ FluentMigrator sở hữu `dbo`; EF Core chỉ quản lý OpenIddict/auth schema. Không sửa migration lịch sử đã chạy; thêm migration tiến hóa mới.
 
 - Fresh install tạo platform catalog + tenant membership + tenant-owned rows theo thứ tự an toàn; seed synthetic tách biệt.
+- Migration `DefaultDB_20261206_1200_TenantCatalog` của MTSD-01A chỉ thêm catalog rỗng. Rollback phiên bản ứng dụng giữ các bảng catalog và dữ liệu đã ghi. Test SQL tạo fixture trong database riêng, hủy database sau khi chạy.
 - Existing single-tenant **chỉ** backfill vào một tenant được chỉ định sau khi owner/DB inventory được xác nhận. **MTSD-01B chỉ chuẩn bị/rehearsal** `ADD TenantId NULL → backfill → validate` trong trạng thái tương thích Create/Update hiện tại. `ALTER NOT NULL`, tenant composite FK/unique và release tenant-aware handlers phải cùng một **MTSD-03B cutover được gate** (maintenance/quiesce hoặc expand–migrate–contract có chứng cứ). Không áp constraint sớm hơn write-path tương thích; kiểm chứng restore và zero NULL/orphan trước khi mở endpoint.
 - Không âm thầm gán dữ liệu production vào tenant mặc định hoặc làm schema destructive khi chưa có backup/rollback rehearsal.
 - Xử lý historical roles/grants và token families trước khi cho phép cấp token tenant mới; orphan/ambiguous rows phải STOP với evidence.
