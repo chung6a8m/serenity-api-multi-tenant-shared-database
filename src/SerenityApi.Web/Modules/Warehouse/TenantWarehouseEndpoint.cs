@@ -15,7 +15,7 @@ namespace SerenityApi.Warehouse;
 [IgnoreAntiforgeryToken]
 [ServiceAuthorize(typeof(WarehouseRow))]
 [ApiServiceErrors]
-public sealed class TenantWarehouseEndpoint(ITenantContext tenant, TimeProvider clock) : ServiceEndpoint
+public sealed class TenantWarehouseEndpoint(ITenantContext tenant, TimeProvider clock) : WarehouseMutationEndpoint
 {
     [HttpPost, WarehouseJsonRequest]
     public async Task<ActionResult<ListResponse<WarehouseRow>>> List(IUnitOfWork unitOfWork, WarehouseListRequest request,
@@ -43,12 +43,27 @@ public sealed class TenantWarehouseEndpoint(ITenantContext tenant, TimeProvider 
         return new Result<WarehouseLookupResponse>(new(page.Entities, page.Skip, page.Take, page.More));
     }
 
+    [HttpPost, WarehouseJsonRequest, TenantWarehouseCutover.Mutation, ServiceAuthorize(WarehousePermissionKeys.Create, Override = false)]
+    public Task<ActionResult<WarehouseSaveResponse>> Create(IUnitOfWork uow, WarehouseCreateRequest request,
+        [FromServices] WarehouseSaveHandler handler, CancellationToken cancellationToken) =>
+        CreateAsync(uow, request, handler, clock, cancellationToken, ValidatedTenant);
+
+    [HttpPost, WarehouseJsonRequest, TenantWarehouseCutover.Mutation, ServiceAuthorize(WarehousePermissionKeys.Update, Override = false)]
+    public Task<ActionResult<WarehouseSaveResponse>> Update(IUnitOfWork uow, WarehouseUpdateRequest request,
+        [FromServices] WarehouseSaveHandler handler, CancellationToken cancellationToken) =>
+        UpdateAsync(uow, request, handler, clock, cancellationToken, ValidatedTenant);
+
+    [HttpPost, WarehouseJsonRequest, TenantWarehouseCutover.Mutation, ServiceAuthorize(WarehousePermissionKeys.Delete, Override = false)]
+    public Task<ActionResult<ServiceResponse>> Delete(IUnitOfWork uow, WarehouseDeleteRequest request,
+        [FromServices] WarehouseDeleteHandler handler, CancellationToken cancellationToken) =>
+        DeleteAsync(uow, request, handler, clock, cancellationToken, ValidatedTenant);
+
+    private TenantContext ValidatedTenant => tenant as TenantContext
+        ?? throw new ValidationError("NotLoggedIn", null, "A valid bearer token is required.");
+
     private Task EnsureTenantAccessAsync(IUnitOfWork unitOfWork, CancellationToken cancellationToken)
     {
         unitOfWork.Connection.SetCommandTimeout(WarehouseEndpoint.QueryTimeoutSeconds);
-        if (tenant is not TenantContext validated)
-            throw new ValidationError("NotLoggedIn", null, "A valid bearer token is required.");
-
-        return ApiTransactionGuard.EnsureAsync(unitOfWork, User, clock, cancellationToken, validated);
+        return ApiTransactionGuard.EnsureAsync(unitOfWork, User, clock, cancellationToken, ValidatedTenant);
     }
 }

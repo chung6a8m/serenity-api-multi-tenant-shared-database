@@ -154,20 +154,22 @@ public sealed class WarehouseTenantPreparationTests
             await Execute(master, $"ALTER DATABASE [{fixture.DatabaseName}] SET MULTI_USER;", cancellation: CancellationToken.None);
         }
 
-        var final = await Write(client, "Update", new
+        using var assignedUpdate = await client.PostAsJsonAsync("/api/v1/Warehouse/Update", new
         {
             EntityId = updated.Id,
             updated.Version,
             Entity = new { Name = "After backfill" }
-        });
-        Assert.NotEqual(updated.Version, final.Version);
+        }, JsonSerializerOptions.Default, Cancellation);
+        Assert.Equal(HttpStatusCode.NotFound, assignedUpdate.StatusCode);
         using var duplicate = await client.PostAsJsonAsync("/api/v1/Warehouse/Create",
             new { Entity = new { Code = "MTSD-OLD", Name = "Duplicate" } }, JsonSerializerOptions.Default, Cancellation);
         Assert.Equal(HttpStatusCode.Conflict, duplicate.StatusCode);
         var after = await Write(client, "Create", new { Entity = new { Code = "MTSD-LATE", Name = "After backfill" } });
         await sql.OpenAsync(Cancellation);
         Assert.Equal(tenant, await Scalar(sql, "SELECT TenantId FROM dbo.Warehouses WHERE WarehouseId = @id;",
-            new SqlParameter("@id", final.Id)));
+            new SqlParameter("@id", updated.Id)));
+        Assert.Equal(updated.Version, await Scalar(sql, "SELECT Version FROM dbo.Warehouses WHERE WarehouseId = @id;",
+            new SqlParameter("@id", updated.Id)));
         Assert.Equal(tenant, await Scalar(sql, "SELECT TenantId FROM dbo.Warehouses WHERE WarehouseId = @id;",
             new SqlParameter("@id", newRow.Id)));
         Assert.Equal(DBNull.Value, await Scalar(sql, "SELECT TenantId FROM dbo.Warehouses WHERE WarehouseId = @id;",
@@ -199,7 +201,54 @@ public sealed class WarehouseTenantPreparationTests
             INSERT dbo.Warehouses (WarehouseId, Code, Name, Note)
             VALUES (NEWID(), 'MTSD-BACKUP', 'Synthetic Warehouse', 'Restore rehearsal');
             """);
+        await RehearseRestoreAsync(fixture, source, (_, _) =>
+        {
+            BootstrapMigrations.Apply(fixture.Host.Services);
+            return Task.CompletedTask;
+        }, restoredVersion: 20261206120000L, restoredTenantColumn: false);
+    }
+
+    [Fact(Explicit = true)]
+    public async Task PreCutoverBackupRestoresTenantAssignmentAndNullableSchema()
+    {
+        await using var fixture = new TenantProofFixture();
+        await fixture.InitializeAsync();
+        await using var source = new SqlConnection(fixture.ConnectionString);
+        await source.OpenAsync(Cancellation);
+        await Execute(source, """
+            DECLARE @organization uniqueidentifier = NEWID(), @tenant uniqueidentifier = NEWID();
+            INSERT dbo.Organizations (OrganizationId, Code, Name) VALUES (@organization, 'CUT', 'Synthetic');
+            INSERT dbo.Tenants (TenantId, OrganizationId, Code, Name) VALUES (@tenant, @organization, 'A', 'Restore target');
+            INSERT dbo.Warehouses (WarehouseId, TenantId, Code, Name)
+            VALUES (NEWID(), @tenant, 'MTSD-CUTOVER-RESTORE', 'Assigned Warehouse');
+            UPDATE dbo.Warehouses SET TenantId = @tenant WHERE TenantId IS NULL;
+            """);
+        await RehearseRestoreAsync(fixture, source, async (master, original) =>
+        {
+            await Execute(master, $"ALTER DATABASE [{fixture.DatabaseName}] SET RESTRICTED_USER WITH ROLLBACK IMMEDIATE;");
+            try
+            {
+                BootstrapMigrations.Apply(fixture.Host.Services, 20261206150000L);
+            }
+            finally
+            {
+                await Execute(master, $"ALTER DATABASE [{fixture.DatabaseName}] SET MULTI_USER;");
+            }
+            await original.CloseAsync();
+            await original.OpenAsync(Cancellation);
+            Assert.Equal(0, await Scalar(original,
+                "SELECT COLUMNPROPERTY(OBJECT_ID(N'dbo.Warehouses'), N'TenantId', 'AllowsNull');"));
+        }, restoredVersion: 20261206140000L, restoredTenantColumn: true);
+    }
+
+    private static async Task RehearseRestoreAsync(ApiFixture fixture, SqlConnection source,
+        Func<SqlConnection, SqlConnection, Task> upgrade, long restoredVersion, bool restoredTenantColumn)
+    {
         var expected = await WarehouseSnapshot(source);
+        const string tenantQuery = "SELECT COLUMNPROPERTY(OBJECT_ID(N'dbo.Warehouses'), N'TenantId', 'AllowsNull');";
+        var expectedTenant = restoredTenantColumn
+            ? await Scalar(source, "SELECT TenantId FROM dbo.Warehouses;")
+            : null;
         var connections = new SqlConnectionStringBuilder(fixture.ConnectionString) { InitialCatalog = "master" };
         await using var master = new SqlConnection(connections.ConnectionString);
         await master.OpenAsync(Cancellation);
@@ -235,15 +284,17 @@ public sealed class WarehouseTenantPreparationTests
         {
             await Execute(master, $"BACKUP DATABASE [{fixture.DatabaseName}] TO DISK = {SqlLiteral(backup)} WITH COPY_ONLY, CHECKSUM;");
             await Execute(master, $"RESTORE VERIFYONLY FROM DISK = {SqlLiteral(backup)} WITH CHECKSUM;");
-            BootstrapMigrations.Apply(fixture.Host.Services);
+            await upgrade(master, source);
             Assert.Equal((short)16, await Scalar(source, "SELECT COL_LENGTH('dbo.Warehouses', 'TenantId');"));
 
             await Execute(master, $"RESTORE DATABASE [{target}] FROM DISK = {SqlLiteral(backup)} WITH CHECKSUM, {string.Join(", ", moves)};");
             await Execute(master, $"DBCC CHECKDB (N'{target}') WITH NO_INFOMSGS, ALL_ERRORMSGS;");
             await using var restored = new SqlConnection(connections.ConnectionString);
             await restored.OpenAsync(Cancellation);
-            Assert.Equal(20261206120000L, await Scalar(restored, "SELECT MAX(Version) FROM dbo.VersionInfo;"));
-            Assert.Equal(DBNull.Value, await Scalar(restored, "SELECT COL_LENGTH('dbo.Warehouses', 'TenantId');"));
+            Assert.Equal(restoredVersion, await Scalar(restored, "SELECT MAX(Version) FROM dbo.VersionInfo;"));
+            Assert.Equal(restoredTenantColumn ? (object)1 : DBNull.Value, await Scalar(restored, tenantQuery));
+            if (restoredTenantColumn)
+                Assert.Equal(expectedTenant, await Scalar(restored, "SELECT TenantId FROM dbo.Warehouses;"));
             Assert.Equal(expected, await WarehouseSnapshot(restored));
             TestContext.Current.TestOutputHelper?.WriteLine(
                 $"Backup/restore with CHECKSUM and DBCC CHECKDB: pre-upgrade and restored count={expected.Count}, SHA-256={expected.Hash}.");
@@ -262,6 +313,15 @@ public sealed class WarehouseTenantPreparationTests
     }
 
     private static string SqlLiteral(string value) => "N'" + value.Replace("'", "''", StringComparison.Ordinal) + "'";
+
+    internal static async Task BackfillCutoverFixtureAsync(ApiFixture fixture, SqlConnection sql, Guid tenant)
+    {
+        var script = await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory, "Prepare-WarehouseTenantBackfill.sql"), Cancellation);
+        var preview = await Backfill(sql, script, fixture.DatabaseName, tenant);
+        var applied = await Backfill(sql, script, fixture.DatabaseName, tenant, (preview.Count, preview.ApprovalHash));
+        Assert.Equal(preview.Pending, applied.Updated);
+        Assert.Equal(0L, applied.Pending);
+    }
 
     private static async Task<(Guid Id, Guid Version)> Write(HttpClient client, string operation, object request)
     {

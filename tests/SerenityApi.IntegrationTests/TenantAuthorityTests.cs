@@ -386,14 +386,15 @@ public sealed partial class TenantAuthorityTests(TenantProofFixture fixture) : I
             (endpoint.Metadata.GetMetadata<IHttpMethodMetadata>()?.HttpMethods ?? ["*"])
                 .Select(method => method + " /" + endpoint.RoutePattern.RawText!.TrimStart('/'))).ToArray();
 
-    private async Task<(Guid A, Guid B, FixtureUser AOnly, FixtureUser BOnly, FixtureUser Both)> Seed()
+    private async Task<(Guid A, Guid B, FixtureUser AOnly, FixtureUser BOnly, FixtureUser Both)> Seed(TenantProofFixture? target = null)
     {
+        target ??= fixture;
         var a = Guid.NewGuid();
         var b = Guid.NewGuid();
-        var aOnly = await CreateUser(fixture, "tenant-a", allowRead: true);
-        var bOnly = await CreateUser(fixture, "tenant-b", allowRead: true);
-        var both = await CreateUser(fixture, "tenant-both", allowRead: true);
-        await using var connection = new SqlConnection(fixture.ConnectionString);
+        var aOnly = await CreateUser(target, "tenant-a", allowRead: true);
+        var bOnly = await CreateUser(target, "tenant-b", allowRead: true);
+        var both = await CreateUser(target, "tenant-both", allowRead: true);
+        await using var connection = new SqlConnection(target.ConnectionString);
         await connection.OpenAsync(Cancellation);
         await Sql(connection, """
             DECLARE @org uniqueidentifier = NEWID();

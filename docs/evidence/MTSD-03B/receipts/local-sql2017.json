@@ -1,0 +1,33 @@
+[
+  {
+    "Scenario": "warehouse-cutover",
+    "Kind": "http-sql",
+    "Observed": {
+      "TenantA": "8c7ceefb-10eb-433a-94e4-8d119f50719a",
+      "TenantB": "460d490f-1c21-4057-9be2-290aae947f55",
+      "WarehouseA": "f88b6c08-ed0a-4324-b5eb-2b73d3980458",
+      "WarehouseB": "8bdcf2ad-e13f-492f-9df8-56c3907d360d",
+      "Before": 503,
+      "Duplicate": 409,
+      "CrossUpdate": 404,
+      "CrossDelete": 404,
+      "NullTenant": 515,
+      "WrongParent": 547,
+      "TenantChange": 51132,
+      "ConcurrentUpdates": [
+        200,
+        409
+      ]
+    }
+  },
+  {
+    "Scenario": "cutover-restore",
+    "Kind": "sql",
+    "Observed": {
+      "Count": 2,
+      "WarehouseSha256": "61C7913B6A005C3AA82DCB75FFE325CBEA30CD1BBF057885B1D4DED61767D393",
+      "BackupChecksum": true,
+      "CheckDbPassed": true
+    }
+  }
+]

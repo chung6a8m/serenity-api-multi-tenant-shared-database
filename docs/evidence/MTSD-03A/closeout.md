@@ -21,3 +21,5 @@ Set `SAPI_SQL_TEST_CONNECTION` tới SQL Server synthetic có quyền tạo/xóa
 | MT-HTTP-01, đường đọc | Tenant routes chỉ có trong Development proof. Legacy bearer bị từ chối trên v2 và chỉ thấy row chưa gán tenant trên v1. Warehouse mutation regression legacy đạt trong suite có mục tiêu. |
 
 Cutover constraint và mutation v2 thuộc MTSD-03B. CI chưa được dùng làm bằng chứng.
+
+Suite đầy đủ tại source MTSD-03A có 324 ca đạt, 2 ca thất bại và 2 ca explicit chưa chạy. `ManagedProfileRejectsOtherClientsAtBothProtocolEndpoints` thiếu đăng ký `IHttpContextAccessor` trong auth module độc lập. `UpgradeAndOfflineBackfillPreserveLegacyWritesAndWarehouseData` vẫn kiểm oracle cũ cho v1 update sau khi gán tenant. MTSD-03B khôi phục đăng ký auth và kiểm v1 trả 404, giữ version row đã gán, đồng thời giữ Create/Update legacy trước backfill. Hai ca đã chạy lại thành công trên source MTSD-03B. [Hồ sơ kiểm chứng](../MTSD-03B/closeout.md).

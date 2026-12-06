@@ -1,5 +1,6 @@
 ﻿using Microsoft.Data.SqlClient;
 using SerenityApi.Authentication;
+using SerenityApi.Warehouse;
 using System.Data;
 
 namespace SerenityApi.Initialization;
@@ -26,6 +27,10 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
         {
             await using var connection = NewConnection();
             await connection.OpenAsync(deadline.Token);
+            if (configuration.GetValue<bool>(TenantWarehouseCutover.Setting) &&
+                !await TenantWarehouseCutover.IsReadyAsync(connection, deadline.Token))
+                return false;
+
             using var command = connection.CreateCommand();
             command.CommandTimeout = 5;
             // Resolve the schema and permissions of both migration owners with one bounded round trip.

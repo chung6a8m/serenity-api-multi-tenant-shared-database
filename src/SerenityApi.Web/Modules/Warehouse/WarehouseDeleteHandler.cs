@@ -1,11 +1,14 @@
-﻿namespace SerenityApi.Warehouse;
+﻿using SerenityApi.Authentication;
 
-public sealed class WarehouseDeleteHandler(IRequestContext context)
+namespace SerenityApi.Warehouse;
+
+public sealed class WarehouseDeleteHandler(IRequestContext context, IHttpContextAccessor httpContext)
     : DeleteRequestHandlerAsync<WarehouseRow, WarehouseDeleteVersionRequest, DeleteResponse>(context)
 {
     protected override async Task LoadEntityAsync(CancellationToken cancellationToken = default)
     {
-        await WarehouseWriteScope.LockAsync(Connection!, Row, Request.EntityId!, User, Localizer, cancellationToken);
+        await WarehouseWriteScope.LockAsync(Connection!, Row, Request.EntityId!, User, Localizer, cancellationToken,
+            httpContext.HttpContext?.Features.Get<ITenantContext>());
         await base.LoadEntityAsync(cancellationToken);
     }
 

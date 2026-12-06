@@ -5,6 +5,8 @@ using Serenity.Extensions;
 using Serenity.Extensions.DependencyInjection;
 using SerenityApi.Authentication;
 using SerenityApi.Initialization;
+using SerenityApi.Migrations.DefaultDB;
+using SerenityApi.Warehouse;
 using System.Data.Common;
 
 namespace SerenityApi;
@@ -22,7 +24,8 @@ public partial class Program
             throw new ArgumentException("--reconcile-clients requires plan or apply.");
         var adoptLegacy = reconcile && args is [_, _, "--adopt-legacy", ..];
         var bootstrap = args is ["--bootstrap-admin", ..];
-        var migrate = args is [migrateCommand, ..];
+        var migrateTenantWarehouse = args is ["--migrate-tenant-warehouse", ..];
+        var migrate = migrateTenantWarehouse || args is [migrateCommand, ..];
         var export = args is [exportCommand, ..];
         if (export && args.Length < 2)
             throw new ArgumentException("--export-openapi requires an output file.");
@@ -35,6 +38,10 @@ public partial class Program
         var tenantProofEnabled = builder.Configuration.GetValue<bool>(TenantProof.EnabledSetting);
         if (tenantProofEnabled && (!proofEnabled || managedEnabled))
             throw new InvalidOperationException("Tenant proof requires the isolated Development proof profile.");
+        var warehouseCutoverEnabled = builder.Configuration.GetValue<bool>(TenantWarehouseCutover.Setting);
+        if (warehouseCutoverEnabled && !tenantProofEnabled || migrateTenantWarehouse && !warehouseCutoverEnabled)
+            throw new InvalidOperationException("Warehouse tenant cutover requires the isolated Development tenant proof profile.");
+
         if (managedEnabled && proofEnabled)
             throw new InvalidOperationException("Choose one authentication host profile.");
         using var managedKeys = managedEnabled
@@ -67,7 +74,8 @@ public partial class Program
         await using var app = builder.Build();
         if (migrate)
         {
-            BootstrapMigrations.Apply(app.Services);
+            BootstrapMigrations.Apply(app.Services,
+                migrateTenantWarehouse ? DefaultDB_20261206_1500_WarehouseTenantCutover.Version : null);
             if (authenticationEnabled)
                 await AuthenticationMigration.ApplyAsync(app.Services, seedProofClients: proofEnabled);
             return;
