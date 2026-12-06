@@ -7,8 +7,8 @@ Quy ước: mỗi ID bắt đầu ở **NOT_VERIFIED**. Phải lưu commit SHA, 
 | MT-DB-01 | Fresh install hai tenant và thành viên khác nhau (MTSD-01A) | Tenant IDs không trùng, unique/FK và membership đúng trên SQL thật. [Hồ sơ kiểm chứng](../evidence/MTSD-01A/closeout.md). |
 | MT-DB-02 | Mã Warehouse.Code giống nhau ở A/B; trùng Code trong cùng tenant | A/B được phép, cùng tenant bị unique từ chối. |
 | MT-DB-03 | Insert/Update child tham chiếu parent thuộc tenant khác | FK/composite authority reject, không ghi dữ liệu mồ côi. |
-| MT-DB-04 | Upgrade single-tenant → TenantId non-null, restore và rollback rehearsal | Không NULL/orphan, không tự gán tenant production thiếu xác nhận, checksum/data count khớp. |
-| MT-DB-05 | Deploy MTSD-01B preparation rồi Create/Update bằng handler cũ; tiếp đến MTSD-03B cutover đồng bộ handler + constraint | Trước cutover không lỗi NOT NULL/write regression; sau cutover mọi write ghi TenantId server-side, zero NULL/orphan, restore proof. |
+| MT-DB-04 | Upgrade single-tenant → TenantId non-null, restore và rollback rehearsal | **LOCAL_VERIFIED phần MTSD-01B:** restore trước upgrade, backfill có duyệt, checksum/count khớp và zero NULL/orphan trong lúc offline. Cutover non-null **NOT_VERIFIED**. [Hồ sơ kiểm chứng](../evidence/MTSD-01B/closeout.md). |
+| MT-DB-05 | Deploy MTSD-01B preparation rồi Create/Update bằng handler cũ; tiếp đến MTSD-03B cutover đồng bộ handler + constraint | **LOCAL_VERIFIED phần MTSD-01B:** Create/Update legacy tương thích. Sau cutover, mọi write phải ghi TenantId server-side với zero NULL/orphan và restore proof, hiện **NOT_VERIFIED**. [Hồ sơ kiểm chứng](../evidence/MTSD-01B/closeout.md). |
 | MT-AUTH-01 | Bearer thiếu tenant/claim sai/header khác tenant/token bị sửa | 401/403 theo contract; không có data query được phép. |
 | MT-AUTH-02 | Access/refresh của A dùng dưới B hoặc tenant inactive | Không đổi tenant ngầm, refresh từ chối khi membership revoked. |
 | MT-AUTH-03 | User A+B đổi tenant qua authorized flow, session/token restart | Context đúng tenant, prior tenant cache/claims không được tái sử dụng. |
@@ -29,4 +29,4 @@ Quy ước: mỗi ID bắt đầu ở **NOT_VERIFIED**. Phải lưu commit SHA, 
 
 **Blocker nghiêm trọng:** bất kỳ lộ B qua List, Retrieve, Lookup, Admin, Role Reference, refresh hoặc cache; schema thiếu ràng buộc tenant trên mutation path; quyền platform cấp ngầm; SQL false PASS; hoặc tiếp tục khi security authority không sẵn sàng; kích hoạt tenant thứ hai trước activation gate; hoặc áp `NOT NULL` trước khi write handlers tương thích. Khi blocker xuất hiện, giữ PR chưa merge và ghi evidence.
 
-Các ID ngoài phạm vi hồ sơ MTSD-01A giữ trạng thái **NOT_VERIFIED**.
+Các ID chưa có bằng chứng trong hồ sơ MTSD-01A hoặc MTSD-01B giữ trạng thái **NOT_VERIFIED**.
