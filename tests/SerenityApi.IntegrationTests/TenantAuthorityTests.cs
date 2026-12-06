@@ -19,7 +19,7 @@ using static SerenityApi.IntegrationTests.AuthenticationProofTests;
 namespace SerenityApi.IntegrationTests;
 
 [Collection("Serenity host")]
-public sealed class TenantAuthorityTests(TenantProofFixture fixture) : IClassFixture<TenantProofFixture>
+public sealed partial class TenantAuthorityTests(TenantProofFixture fixture) : IClassFixture<TenantProofFixture>
 {
     private const string TenantClient = "mtsd-tenant-proof";
     private const string Path = "/api/v2/tenant-context";
@@ -155,27 +155,49 @@ public sealed class TenantAuthorityTests(TenantProofFixture fixture) : IClassFix
         var pendingCode = await Consent(browser, pending);
         using var sql = new SqlConnection(fixture.ConnectionString);
         await sql.OpenAsync(Cancellation);
+        var beforeDelete = await RecordAuthorityAsync(sql, "regrant-before-delete", a, aOnly.Id);
 
         await Sql(sql, """
             DELETE dbo.TenantMemberships WHERE TenantId = @tenant AND UserId = @user;
             """, new("@tenant", a), new("@user", aOnly.Id));
+        var afterDelete = await RecordAuthorityAsync(sql, "regrant-after-delete", a, aOnly.Id);
+        Assert.Null(afterDelete.Stamp);
         await AssertDenied(browser, original.Access);
         await AssertRefreshRejected(browser, original.Refresh, "invalid_grant");
         using var deniedCode = await ExchangeCode(browser, pendingCode, pending.Verifier, TenantClient);
         await AssertProtocolError(deniedCode, "invalid_grant");
+        await RecordHttpAsync("deleted-membership-code-exchange", deniedCode);
         await AssertConsentDenied(browser, Request(a), "access_denied");
         await AssertContext(unaffected, control.Access, b, bOnly.Id);
 
         await Sql(sql, """
             INSERT dbo.TenantMemberships (TenantId, UserId, IsActive) VALUES (@tenant, @user, 1);
             """, new("@tenant", a), new("@user", aOnly.Id));
-        await AssertDenied(browser, original.Access);
-        await AssertRefreshRejected(browser, original.Refresh, "invalid_grant");
+        var afterInsert = await RecordAuthorityAsync(sql, "regrant-after-insert", a, aOnly.Id);
+        Assert.NotNull(afterInsert.Stamp);
+        Assert.NotEqual(beforeDelete.Stamp, afterInsert.Stamp);
+        Assert.Equal(beforeDelete.Generation, afterInsert.Generation);
+        using (var oldAccess = await GetContext(browser, original.Access, assertion: null))
+        {
+            Assert.Equal(HttpStatusCode.Unauthorized, oldAccess.StatusCode);
+            await RecordHttpAsync("regrant-old-access", oldAccess);
+        }
+        using (var oldRefresh = await Refresh(browser, original.Refresh))
+        {
+            await AssertProtocolError(oldRefresh, "invalid_grant");
+            await RecordHttpAsync("regrant-old-refresh", oldRefresh);
+        }
         var regranted = Request(a);
         var code = await Consent(browser, regranted);
         using var exchanged = await ExchangeCode(browser, code, regranted.Verifier, TenantClient);
         var regrantedToken = await ReadPair(exchanged);
-        await AssertContext(browser, regrantedToken.Access, a, aOnly.Id);
+        using (var currentAccess = await GetContext(browser, regrantedToken.Access, assertion: null))
+        {
+            Assert.Equal(HttpStatusCode.OK, currentAccess.StatusCode);
+            var body = await RecordHttpAsync("regrant-new-access", currentAccess);
+            Assert.Equal(a, body.GetProperty("TenantId").GetGuid());
+            Assert.Equal(aOnly.Id, body.GetProperty("UserId").GetInt32());
+        }
 
         await Sql(sql, "UPDATE dbo.TenantMemberships SET IsActive = 0 WHERE TenantId = @tenant AND UserId = @user;",
             new("@tenant", a), new("@user", aOnly.Id));
@@ -216,6 +238,7 @@ public sealed class TenantAuthorityTests(TenantProofFixture fixture) : IClassFix
         await using var writer = new SqlConnection(fixture.ConnectionString);
         await observer.OpenAsync(Cancellation);
         await writer.OpenAsync(Cancellation);
+        var beforeRevoke = await RecordAuthorityAsync(observer, "lock-before-revoke", a, user.Id);
         await using var transaction = (SqlTransaction)await writer.BeginTransactionAsync(Cancellation);
         using var update = writer.CreateCommand();
         update.Transaction = transaction;
@@ -230,7 +253,8 @@ public sealed class TenantAuthorityTests(TenantProofFixture fixture) : IClassFix
         var refresh = Refresh(browser, original.Refresh);
         using var probe = observer.CreateCommand();
         probe.CommandText = """
-            SELECT COUNT(*) FROM sys.dm_exec_requests r CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) t
+            SELECT CONVERT(int, r.session_id), CONVERT(int, r.blocking_session_id), r.wait_type, r.wait_time
+            FROM sys.dm_exec_requests r CROSS APPLY sys.dm_exec_sql_text(r.sql_handle) t
             WHERE r.database_id = DB_ID() AND r.blocking_session_id = @writer
                 AND r.wait_type LIKE 'LCK[_]M[_]%' AND t.text LIKE '%m.MembershipStamp%';
             """;
@@ -241,20 +265,31 @@ public sealed class TenantAuthorityTests(TenantProofFixture fixture) : IClassFix
         do
         {
             Assert.False(refresh.IsCompleted);
-            if (Equals(1, await probe.ExecuteScalarAsync(timeout.Token)))
+            await using var blocked = await probe.ExecuteReaderAsync(timeout.Token);
+            if (await blocked.ReadAsync(timeout.Token))
+            {
+                Assert.Equal(writer.ServerProcessId, blocked.GetInt32(1));
+                RecordReceipt("lock-refresh-wait", "sql-dmv", new
+                {
+                    WaitingSpid = blocked.GetInt32(0), BlockingSpid = blocked.GetInt32(1),
+                    WaitType = blocked.GetString(2), WaitMilliseconds = blocked.GetInt32(3)
+                });
+                Assert.False(await blocked.ReadAsync(timeout.Token));
                 break;
+            }
         }
         while (await poll.WaitForNextTickAsync(timeout.Token));
         await transaction.CommitAsync(Cancellation);
 
         using var response = await refresh;
         await AssertProtocolError(response, "invalid_grant");
+        await RecordHttpAsync("lock-after-commit-refresh", response);
         await AssertDenied(browser, original.Access);
-        probe.CommandText = "SELECT RefreshGeneration FROM auth.TokenFamilies WHERE TenantId = @tenant AND Subject = @subject;";
-        probe.Parameters.Clear();
-        probe.Parameters.AddWithValue("@tenant", a);
-        probe.Parameters.AddWithValue("@subject", user.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        Assert.Equal(0L, await probe.ExecuteScalarAsync(Cancellation));
+        var afterRevoke = await RecordAuthorityAsync(observer, "lock-after-revoke", a, user.Id);
+        Assert.Equal(0L, beforeRevoke.Generation);
+        Assert.Equal(beforeRevoke.Generation, afterRevoke.Generation);
+        Assert.Equal(beforeRevoke.Revision + 1, afterRevoke.Revision);
+        Assert.Equal(beforeRevoke.Stamp, afterRevoke.Stamp);
         TestContext.Current.TestOutputHelper?.WriteLine("SQL observed refresh waiting on the membership writer. Committed revocation rejected refresh and left generation at 0.");
     }
 
@@ -266,6 +301,7 @@ public sealed class TenantAuthorityTests(TenantProofFixture fixture) : IClassFix
         using var client = upgrade.CreateClient();
         using var before = await client.GetAsync("/health/ready", Cancellation);
         Assert.Equal(HttpStatusCode.ServiceUnavailable, before.StatusCode);
+        await RecordHttpAsync("upgrade-before-readiness", before);
         await using var connection = new SqlConnection(upgrade.ConnectionString);
         await connection.OpenAsync(Cancellation);
         var tenant = Guid.NewGuid();
@@ -280,14 +316,41 @@ public sealed class TenantAuthorityTests(TenantProofFixture fixture) : IClassFix
             VALUES (@family, N'1', 0, N'legacy', N'synthetic', SYSUTCDATETIME(),
                 DATEADD(day, 1, SYSUTCDATETIME()), DATEADD(day, 1, SYSUTCDATETIME()), 7, 0);
             """, new("@tenant", tenant), new("@family", family));
+        using (var snapshot = connection.CreateCommand())
+        {
+            snapshot.CommandText = """
+                SELECT (SELECT MAX(Version) FROM dbo.VersionInfo),
+                    (SELECT MAX(MigrationId) FROM auth.__EFMigrationsHistory),
+                    COL_LENGTH(N'dbo.TenantMemberships', N'MembershipStamp'),
+                    COL_LENGTH(N'auth.TokenFamilies', N'TenantId'), f.RefreshGeneration,
+                    m.IsActive, m.SecurityRevision
+                FROM auth.TokenFamilies f CROSS JOIN dbo.TenantMemberships m
+                WHERE f.Id = @family AND m.TenantId = @tenant AND m.UserId = 1;
+                """;
+            snapshot.Parameters.AddWithValue("@family", family);
+            snapshot.Parameters.AddWithValue("@tenant", tenant);
+            await using var row = await snapshot.ExecuteReaderAsync(Cancellation);
+            Assert.True(await row.ReadAsync(Cancellation));
+            Assert.True(row.IsDBNull(2));
+            Assert.True(row.IsDBNull(3));
+            Assert.Equal(7L, row.GetInt64(4));
+            RecordReceipt("upgrade-before", "sql", new
+            {
+                SqlVersion = connection.ServerVersion, BusinessMigration = row.GetInt64(0), AuthMigration = row.GetString(1),
+                MembershipStampColumnPresent = !row.IsDBNull(2), FamilyTenantColumnPresent = !row.IsDBNull(3),
+                Generation = row.GetInt64(4), MembershipActive = row.GetBoolean(5), MembershipRevision = row.GetInt64(6)
+            });
+        }
         BootstrapMigrations.Apply(upgrade.Host.Services);
         await AuthenticationMigration.ApplyAsync(upgrade.Host.Services, Cancellation);
         using var after = await client.GetAsync("/health/ready", Cancellation);
         Assert.Equal(HttpStatusCode.OK, after.StatusCode);
+        await RecordHttpAsync("upgrade-after-readiness", after);
 
         using var probe = connection.CreateCommand();
         probe.CommandText = """
-            SELECT m.MembershipStamp, m.IsActive, m.SecurityRevision, f.TenantId, f.TenantAuthorityVersion, f.RefreshGeneration
+            SELECT m.MembershipStamp, m.IsActive, m.SecurityRevision, f.TenantId, f.TenantAuthorityVersion, f.RefreshGeneration,
+                (SELECT MAX(Version) FROM dbo.VersionInfo), (SELECT MAX(MigrationId) FROM auth.__EFMigrationsHistory)
             FROM dbo.TenantMemberships m CROSS JOIN auth.TokenFamilies f
             WHERE m.TenantId = @tenant AND m.UserId = 1 AND f.Id = @family;
             """;
@@ -302,11 +365,18 @@ public sealed class TenantAuthorityTests(TenantProofFixture fixture) : IClassFix
             Assert.True(row.IsDBNull(3));
             Assert.True(row.IsDBNull(4));
             Assert.Equal(7L, row.GetInt64(5));
+            RecordReceipt("upgrade-after", "sql", new
+            {
+                SqlVersion = connection.ServerVersion, MembershipStamp = row.GetGuid(0), MembershipActive = row.GetBoolean(1),
+                MembershipRevision = row.GetInt64(2), FamilyTenantIsNull = row.IsDBNull(3), FamilyVersionIsNull = row.IsDBNull(4),
+                Generation = row.GetInt64(5), BusinessMigration = row.GetInt64(6), AuthMigration = row.GetString(7)
+            });
             Assert.False(await row.ReadAsync(Cancellation));
         }
         probe.CommandText = "UPDATE auth.TokenFamilies SET TenantId = @tenant WHERE Id = @family;";
         var partialBinding = await Assert.ThrowsAsync<SqlException>(() => probe.ExecuteNonQueryAsync(Cancellation));
         Assert.Equal(547, partialBinding.Number);
+        RecordReceipt("upgrade-partial-binding", "sql-error", new { SqlError = partialBinding.Number });
         TestContext.Current.TestOutputHelper?.WriteLine("Readiness 503→200, legacy family generation preserved, existing membership stamped, and SQL rejected partial binding.");
     }
 
