@@ -9,10 +9,10 @@ Quy ước: mỗi ID bắt đầu ở **NOT_VERIFIED**. Phải lưu commit SHA, 
 | MT-DB-03 | Insert/Update child tham chiếu parent thuộc tenant khác | FK/composite authority reject, không ghi dữ liệu mồ côi. |
 | MT-DB-04 | Upgrade single-tenant → TenantId non-null, restore và rollback rehearsal | **LOCAL_VERIFIED phần MTSD-01B:** restore trước upgrade, backfill có duyệt, checksum/count khớp và zero NULL/orphan trong lúc offline. Cutover non-null **NOT_VERIFIED**. [Hồ sơ kiểm chứng](../evidence/MTSD-01B/closeout.md). |
 | MT-DB-05 | Deploy MTSD-01B preparation rồi Create/Update bằng handler cũ; tiếp đến MTSD-03B cutover đồng bộ handler + constraint | **LOCAL_VERIFIED phần MTSD-01B:** Create/Update legacy tương thích. Sau cutover, mọi write phải ghi TenantId server-side với zero NULL/orphan và restore proof, hiện **NOT_VERIFIED**. [Hồ sơ kiểm chứng](../evidence/MTSD-01B/closeout.md). |
-| MT-AUTH-01 | Bearer thiếu tenant/claim sai/header khác tenant/token bị sửa | 401/403 theo contract; không có data query được phép. |
-| MT-AUTH-02 | Access/refresh của A dùng dưới B hoặc tenant inactive | Không đổi tenant ngầm, refresh từ chối khi membership revoked. |
-| MT-AUTH-03 | User A+B đổi tenant qua authorized flow, session/token restart | Context đúng tenant, prior tenant cache/claims không được tái sử dụng. |
-| MT-AUTH-04 | Khóa tenant/xóa membership sau khi phát token | API fail-closed trong thời hạn revocation contract, không còn read/write. |
+| MT-AUTH-01 | Bearer thiếu tenant/claim sai/header khác tenant/token bị sửa | 401/403 theo contract; không có data query được phép. **LOCAL_VERIFIED** cho probe Development, tách bearer v1/v2. [Hồ sơ](../evidence/MTSD-02A/closeout.md). |
+| MT-AUTH-02 | Access/refresh của A dùng dưới B hoặc tenant inactive | Không đổi tenant ngầm, refresh từ chối khi membership revoked. **LOCAL_VERIFIED** trên SQL synthetic trong profile proof. [Hồ sơ](../evidence/MTSD-02A/closeout.md). |
+| MT-AUTH-03 | User A+B đổi tenant qua authorized flow, session/token restart | Context đúng tenant, prior tenant cache/claims không được tái sử dụng. **LOCAL_VERIFIED** cho context/token family sau restart. Cache nghiệp vụ thuộc các increment sau. [Hồ sơ](../evidence/MTSD-02A/closeout.md). |
+| MT-AUTH-04 | Khóa tenant/xóa membership sau khi phát token | API fail-closed trong thời hạn revocation contract, không còn read/write. **LOCAL_VERIFIED** cho auth và probe, gồm thu hồi trước refresh commit. Warehouse tenant read/write chưa đến cutover. [Hồ sơ](../evidence/MTSD-02A/closeout.md). |
 | MT-DATA-01 | User A List/Retrieve Warehouse B bằng ID đoán được, kể cả paging/search | Không thấy entity, count hay metadata B; 404/deny theo contract. |
 | MT-DATA-02 | A gọi Warehouse Lookup/Role Reference (warm cache B), criteria injection | Không có item hoặc hit cache của B; cache key/invalidation chứng minh độc lập. |
 | MT-DATA-03 | A Create/Update/Delete Warehouse với TenantId=B trong JSON | Không mass-assign; tenant được server set; write B không xảy ra. |
@@ -29,4 +29,4 @@ Quy ước: mỗi ID bắt đầu ở **NOT_VERIFIED**. Phải lưu commit SHA, 
 
 **Blocker nghiêm trọng:** bất kỳ lộ B qua List, Retrieve, Lookup, Admin, Role Reference, refresh hoặc cache; schema thiếu ràng buộc tenant trên mutation path; quyền platform cấp ngầm; SQL false PASS; hoặc tiếp tục khi security authority không sẵn sàng; kích hoạt tenant thứ hai trước activation gate; hoặc áp `NOT NULL` trước khi write handlers tương thích. Khi blocker xuất hiện, giữ PR chưa merge và ghi evidence.
 
-Các ID chưa có bằng chứng trong hồ sơ MTSD-01A hoặc MTSD-01B giữ trạng thái **NOT_VERIFIED**.
+Các ID chưa có bằng chứng trong hồ sơ MTSD-01A, MTSD-01B hoặc MTSD-02A giữ trạng thái **NOT_VERIFIED**.

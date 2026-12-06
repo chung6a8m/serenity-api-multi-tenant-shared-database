@@ -46,6 +46,8 @@ Mô hình tổ chức ưu tiên: `System → Organization → Tenant`. Đây là
 
 Duy trì cơ chế token family, strict refresh reuse, session revocation, account-state và membership invalidation từ baseline. Refresh sau khi bị xóa membership/khóa tenant phải bị từ chối; access token còn hạn cũng không được tiếp tục đọc/ghi nếu authority đã thu hồi quyền.
 
+MTSD-02A kiểm chứng authorization trong profile Development cách ly với scope/audience riêng. Tenant bearer tạo `ITenantContext` từ tenant đã duyệt và authority SQL hiện hành. `auth.TokenFamilies` lưu binding và phiên bản authority, gồm membership stamp do SQL cấp để phân biệt row được tạo lại. Token proof chỉ truy cập probe context. [Hợp đồng và ranh giới tenant proof](tenant-auth-proof.md).
+
 ## 4. SQL/Serenity enforcement
 
 Mọi `List`, `Retrieve`, `Create`, `Update`, `Delete`, `Lookup`, `Reference`, admin operation, export và thao tác batch phải nhận tenant context server-side. Không chấp nhận `TenantId` từ request như tiêu chí lọc được user quyền tự ý sửa.
