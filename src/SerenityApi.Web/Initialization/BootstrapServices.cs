@@ -2,6 +2,7 @@
 using Serenity.Extensions.DependencyInjection;
 using SerenityApi.Administration;
 using SerenityApi.AppServices;
+using SerenityApi.Authentication;
 using SerenityApi.Warehouse;
 
 namespace SerenityApi.Initialization;
@@ -13,7 +14,7 @@ internal static class BootstrapServices
         var mvc = services.AddControllersWithViews(options =>
         {
             options.Filters.Add<AutoValidateAntiforgeryTokenAttribute>();
-            options.Conventions.Add(new ServiceEndpointActionConvention());
+            options.Conventions.Add(new ServiceEndpointActionConvention(configuration.GetValue<bool>(TenantProof.EnabledSetting)));
         });
         // Only this application's controllers are eligible for routing.
         mvc.ConfigureApplicationPartManager(manager =>
@@ -77,6 +78,7 @@ internal static class BootstrapServices
         services.AddSingleton<IUserPasswordValidator>(provider => provider.GetRequiredService<UserPasswordValidator>());
         services.AddUserListService<UserListService>();
         services.AddUserProvider<UserAccessor, UserRetrieveService>();
+        services.AddHttpContextAccessor();
         services.AddHttpContextItemsAccessor();
         services.AddLocalTextInitializer();
         services.AddSingleton<IImplicitBehaviorRegistry, BusinessImplicitBehaviorRegistry>();

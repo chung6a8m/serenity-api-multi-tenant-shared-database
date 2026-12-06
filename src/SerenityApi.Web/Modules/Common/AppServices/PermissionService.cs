@@ -1,6 +1,7 @@
 ﻿using System.Security.Claims;
 using SerenityApi.Administration;
 using SerenityApi.Authentication;
+using SerenityApi.Warehouse;
 
 namespace SerenityApi.AppServices;
 
@@ -9,13 +10,23 @@ public class PermissionService(ITwoLevelCache cache,
     ITypeSource typeSource,
     IUserAccessor userAccessor,
     IRolePermissionService rolePermissions,
+    IHttpContextAccessor httpContext,
     IHttpContextItemsAccessor? httpContextItemsAccessor = null,
     IOptions<PermissionServiceOptions>? options = null) :
     BasePermissionService<UserPermissionRow, UserRoleRow>(cache, sqlConnections, typeSource,
-        userAccessor, rolePermissions, httpContextItemsAccessor, options)
+        userAccessor, rolePermissions, httpContextItemsAccessor, options), IPermissionService
 {
     // the super admins come from the PermissionService:SuperAdmins setting, "admin" by default
     private readonly PermissionGeneration generation = new(sqlConnections, httpContextItemsAccessor);
+
+    bool IPermissionService.HasPermission(string permission)
+    {
+        var http = httpContext.HttpContext;
+        if (http is not null && TenantProof.IsEndpoint(http))
+            return http.Features.Get<ITenantContext>() is not null && permission == WarehousePermissionKeys.Read;
+
+        return base.HasPermission(permission);
+    }
 
     protected override string GetUserPermissionsCacheKey(ClaimsPrincipal user) =>
         generation.CacheKey(base.GetUserPermissionsCacheKey(user));

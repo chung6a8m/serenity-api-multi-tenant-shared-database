@@ -1,6 +1,8 @@
-﻿namespace SerenityApi.Warehouse;
+﻿using SerenityApi.Authentication;
 
-public sealed class WarehouseListHandler(IRequestContext context)
+namespace SerenityApi.Warehouse;
+
+public sealed class WarehouseListHandler(IRequestContext context, IHttpContextAccessor httpContext)
     : ListRequestHandlerAsync<WarehouseRow, ListRequest, ListResponse<WarehouseRow>>(context)
 {
     protected override RequestHandlerSettings GetHandlerSettings() => base.GetHandlerSettings().With(settings =>
@@ -12,7 +14,7 @@ public sealed class WarehouseListHandler(IRequestContext context)
     protected override async Task ApplyFiltersAsync(SqlQuery query, CancellationToken cancellationToken = default)
     {
         await base.ApplyFiltersAsync(query, cancellationToken);
-        WarehouseReadScope.Apply(query, User);
+        WarehouseReadScope.Apply(query, User, httpContext.HttpContext?.Features.Get<ITenantContext>());
     }
 
     protected override IEnumerable<Field> GetQuickSearchFields(string? containsField)

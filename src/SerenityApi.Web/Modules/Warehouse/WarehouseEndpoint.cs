@@ -58,7 +58,7 @@ public sealed class WarehouseEndpoint : ServiceEndpoint
     {
         var entity = (request.Entity ?? throw WarehouseRequestFields.InvalidRequest()).ToRow(creating: true);
         uow.Connection.SetCommandTimeout(QueryTimeoutSeconds);
-        await WarehouseWriteGuard.EnsureAsync(uow, User, clock, cancellationToken);
+        await ApiTransactionGuard.EnsureAsync(uow, User, clock, cancellationToken);
         return ConfirmWrite(uow, await handler.CreateAsync(uow,
             new SaveRequest<WarehouseRow> { Entity = entity }, cancellationToken));
     }
@@ -71,7 +71,7 @@ public sealed class WarehouseEndpoint : ServiceEndpoint
         var entity = (request.Entity ?? throw WarehouseRequestFields.InvalidRequest()).ToRow(creating: false);
         entity.Version = ParseWriteId(request.Version);
         uow.Connection.SetCommandTimeout(QueryTimeoutSeconds);
-        await WarehouseWriteGuard.EnsureAsync(uow, User, clock, cancellationToken);
+        await ApiTransactionGuard.EnsureAsync(uow, User, clock, cancellationToken);
         return ConfirmWrite(uow, await handler.UpdateAsync(uow,
             new SaveRequest<WarehouseRow> { EntityId = id, Entity = entity }, cancellationToken));
     }
@@ -86,7 +86,7 @@ public sealed class WarehouseEndpoint : ServiceEndpoint
             Version = ParseWriteId(request.Version)
         };
         uow.Connection.SetCommandTimeout(QueryTimeoutSeconds);
-        await WarehouseWriteGuard.EnsureAsync(uow, User, clock, cancellationToken);
+        await ApiTransactionGuard.EnsureAsync(uow, User, clock, cancellationToken);
         await handler.DeleteAsync(uow, delete, cancellationToken);
         return ConfirmWrite(uow, new ServiceResponse());
     }

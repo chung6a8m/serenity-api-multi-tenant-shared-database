@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using System.Data;
 
 namespace SerenityApi.Authentication;
 
@@ -7,14 +8,19 @@ public sealed class TenantAuthority(AuthDbContext database)
 {
     // Issuance reads hold authority locks through the existing auth transaction.
     // Standalone reads use the same SQL and hold locks for one statement.
-    internal async Task<Membership?> ReadAsync(Guid tenantId, int userId, CancellationToken cancellationToken) =>
-        (await SqlMapper.QueryAsync<Membership>(database.Database.GetDbConnection(), """
+    internal Task<Membership?> ReadAsync(Guid tenantId, int userId, CancellationToken cancellationToken) =>
+        ReadAsync(database.Database.GetDbConnection(), tenantId, userId, cancellationToken,
+            database.Database.CurrentTransaction?.GetDbTransaction());
+
+    internal static async Task<Membership?> ReadAsync(IDbConnection connection, Guid tenantId, int userId,
+        CancellationToken cancellationToken, IDbTransaction? transaction = null) =>
+        (await SqlMapper.QueryAsync<Membership>(connection, """
             SELECT t.Name, t.SecurityRevision AS TenantRevision, m.SecurityRevision AS MembershipRevision, m.MembershipStamp
             FROM dbo.TenantMemberships AS m WITH (HOLDLOCK)
             INNER JOIN dbo.Tenants AS t WITH (HOLDLOCK) ON t.TenantId = m.TenantId
             WHERE m.TenantId = @tenantId AND m.UserId = @userId
                 AND m.IsActive = 1 AND t.IsActive = 1;
-            """, new { tenantId, userId }, database.Database.CurrentTransaction?.GetDbTransaction(),
+            """, new { tenantId, userId }, transaction,
             cancellationToken: cancellationToken)).SingleOrDefault();
 
     internal async Task<ProfileMembership[]> ReadProfileAsync(int userId, long accountRevision, CancellationToken cancellationToken) =>

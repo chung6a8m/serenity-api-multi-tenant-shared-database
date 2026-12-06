@@ -75,5 +75,6 @@ public sealed class TenantProof(IDataProtectionProvider protection, bool enabled
             request.CodeChallengeMethod, request.ResponseType, request.ResponseMode, request.Scope
         });
 
-    internal sealed class TenantProofEndpoint { }
+    [AttributeUsage(AttributeTargets.Class)]
+    internal sealed class TenantProofEndpoint : Attribute { }
 }

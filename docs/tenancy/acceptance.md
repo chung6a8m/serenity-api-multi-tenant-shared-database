@@ -32,3 +32,5 @@ Quy ước: mỗi ID bắt đầu ở **NOT_VERIFIED**. Phải lưu commit SHA, 
 MTSD-02B bổ sung đối chứng profile cho MT-AUTH-01/03/04 và phần capability ban đầu của MT-ADMIN-02. [Hồ sơ kiểm chứng](../evidence/MTSD-02B/closeout.md).
 
 Các phần chưa có bằng chứng giữ trạng thái **NOT_VERIFIED**.
+
+MTSD-03A có bằng chứng cho MT-DATA-01/05 và phần Warehouse Lookup của MT-DATA-02. Role Reference, cache và các đường ghi được kiểm chứng ở increment riêng. [Hồ sơ kiểm chứng](../evidence/MTSD-03A/closeout.md).

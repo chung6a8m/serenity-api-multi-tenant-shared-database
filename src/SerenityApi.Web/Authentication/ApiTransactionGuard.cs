@@ -4,10 +4,10 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace SerenityApi.Authentication;
 
-internal static class WarehouseWriteGuard
+internal static class ApiTransactionGuard
 {
     internal static async Task EnsureAsync(IUnitOfWork unitOfWork, ClaimsPrincipal user, TimeProvider clock,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, TenantContext? tenant = null)
     {
         var subject = user.GetClaim(Claims.Subject);
         if (user.Identity?.IsAuthenticated != true ||
@@ -20,14 +20,17 @@ internal static class WarehouseWriteGuard
             throw InvalidToken();
         }
 
+        if (tenant is not null && tenant.UserId != userId)
+            throw InvalidToken();
+
         // Read registry, account and family on the same Serenity transaction.
-        // HOLDLOCK keeps shared locks through the same commit as the Warehouse write.
+        // HOLDLOCK keeps shared locks through the Warehouse operation.
         var familyExpiresAt = await SecurityAuthorityUnavailableException.ReadAsync(async () =>
         {
             var connection = unitOfWork.Connection;
             await connection.EnsureOpenAsync(cancellationToken);
             if (!unitOfWork.HasStartedTransaction || connection.GetCurrentActualTransaction() is null)
-                throw new InvalidOperationException("Warehouse writes require an active SQL transaction.");
+                throw new InvalidOperationException("Warehouse access requires an active SQL transaction.");
 
             long? clientGeneration = ManagedClientGuard.TryReadGeneration(user, out var generation) ? generation : null;
             if (clientGeneration is not null)
@@ -48,12 +51,22 @@ internal static class WarehouseWriteGuard
             if (activeRevision != revision)
                 return null;
 
-            return (await SqlMapper.QueryAsync<DateTimeOffset?>(connection, """
+            var tenantId = tenant?.TenantId;
+            var authorityVersion = tenant?.AuthorityVersion;
+            var expiresAt = (await SqlMapper.QueryAsync<DateTimeOffset?>(connection, """
                 SELECT CASE WHEN IdleExpiresAt < AbsoluteExpiresAt THEN IdleExpiresAt ELSE AbsoluteExpiresAt END
                 FROM auth.TokenFamilies WITH (HOLDLOCK)
                 WHERE Id = @familyId AND Subject = @subject AND SecurityRevision = @revision AND RevokedAt IS NULL
                   AND (ClientGeneration = @clientGeneration OR (ClientGeneration IS NULL AND @clientGeneration IS NULL))
-                """, new { familyId, subject, revision, clientGeneration }, cancellationToken: cancellationToken)).SingleOrDefault();
+                  AND ((TenantId IS NULL AND @tenantId IS NULL) OR
+                       (TenantId = @tenantId AND TenantAuthorityVersion = @authorityVersion))
+                """, new { familyId, subject, revision, clientGeneration, tenantId, authorityVersion },
+                cancellationToken: cancellationToken)).SingleOrDefault();
+            if (expiresAt is null || tenant is null)
+                return expiresAt;
+
+            var membership = await TenantAuthority.ReadAsync(connection, tenant.TenantId, userId, cancellationToken);
+            return membership?.Version == authorityVersion ? expiresAt : null;
         });
 
         var now = clock.GetUtcNow();

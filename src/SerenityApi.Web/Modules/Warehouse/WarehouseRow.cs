@@ -27,6 +27,9 @@ public sealed class WarehouseRow : Row<WarehouseRow.RowFields>, IIdRow, INameRow
     Field IConcurrencyVersionRow.ConcurrencyVersionField => fields.Version;
 
     [Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Never)]
+    internal Guid? TenantId { get => fields.TenantId[this]; set => fields.TenantId[this] = value; }
+
+    [Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Never)]
     internal int? ReadOwnerUserId { get => fields.ReadOwnerUserId[this]; set => fields.ReadOwnerUserId[this] = value; }
 
     [Insertable(false), Updatable(false), MinSelectLevel(SelectLevel.Never)]
@@ -49,6 +52,7 @@ public sealed class WarehouseRow : Row<WarehouseRow.RowFields>, IIdRow, INameRow
         public StringField Note = null!;
         public BooleanField IsActive = null!;
         public GuidField Version = null!;
+        public GuidField TenantId = null!;
         public Int32Field ReadOwnerUserId = null!;
         public DateTimeField CreatedAtUtc = null!;
         public Int32Field CreatedByUserId = null!;

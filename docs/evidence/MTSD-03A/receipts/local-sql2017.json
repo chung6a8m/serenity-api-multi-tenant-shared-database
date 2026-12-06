@@ -1,0 +1,153 @@
+[
+  {
+    "Scenario": "warehouse-page",
+    "Kind": "http",
+    "Observed": {
+      "operation": "List",
+      "legacyRoute": false,
+      "Status": 200,
+      "Body": {
+        "Entities": [
+          {
+            "WarehouseId": "b4ef1265-3684-4198-8529-bbac232196ce",
+            "Code": "WA241f6a4ee41",
+            "Name": "WA241f6a4ee4 Alpha",
+            "IsActive": true,
+            "Version": "5c5960fb-63a1-4ef1-8c2f-488911d58166"
+          }
+        ],
+        "TotalCount": 2,
+        "Skip": 0,
+        "Take": 1
+      }
+    }
+  },
+  {
+    "Scenario": "warehouse-page",
+    "Kind": "http",
+    "Observed": {
+      "operation": "List",
+      "legacyRoute": false,
+      "Status": 200,
+      "Body": {
+        "Entities": [
+          {
+            "WarehouseId": "675cc35c-b501-4a5f-8efa-2f6cd65a42ea",
+            "Code": "WA241f6a4ee42",
+            "Name": "WA241f6a4ee4 Bravo",
+            "IsActive": true,
+            "Version": "9208ee55-3d6c-45c5-a7b6-2a574b7f528f"
+          }
+        ],
+        "TotalCount": 2,
+        "Skip": 1,
+        "Take": 1
+      }
+    }
+  },
+  {
+    "Scenario": "warehouse-page",
+    "Kind": "http",
+    "Observed": {
+      "operation": "List",
+      "legacyRoute": false,
+      "Status": 200,
+      "Body": {
+        "Entities": [],
+        "TotalCount": 0,
+        "Skip": 0,
+        "Take": 50
+      }
+    }
+  },
+  {
+    "Scenario": "warehouse-page",
+    "Kind": "http",
+    "Observed": {
+      "operation": "List",
+      "legacyRoute": false,
+      "Status": 200,
+      "Body": {
+        "Entities": [
+          {
+            "WarehouseId": "7e618b65-f9aa-45e5-a807-bccec510618c",
+            "Code": "WA241f6a4ee44",
+            "Name": "WA241f6a4ee4 Delta",
+            "IsActive": true,
+            "Version": "9af8d5ed-af5b-4809-8bc4-04ea07d9e905"
+          }
+        ],
+        "TotalCount": 1,
+        "Skip": 0,
+        "Take": 50
+      }
+    }
+  },
+  {
+    "Scenario": "warehouse-page",
+    "Kind": "http",
+    "Observed": {
+      "operation": "Lookup",
+      "legacyRoute": false,
+      "Status": 200,
+      "Body": {
+        "Entities": [
+          {
+            "WarehouseId": "b4ef1265-3684-4198-8529-bbac232196ce",
+            "Name": "WA241f6a4ee4 Alpha"
+          },
+          {
+            "WarehouseId": "675cc35c-b501-4a5f-8efa-2f6cd65a42ea",
+            "Name": "WA241f6a4ee4 Bravo"
+          }
+        ],
+        "Skip": 0,
+        "Take": 50,
+        "More": false
+      }
+    }
+  },
+  {
+    "Scenario": "warehouse-page",
+    "Kind": "http",
+    "Observed": {
+      "operation": "Lookup",
+      "legacyRoute": false,
+      "Status": 200,
+      "Body": {
+        "Entities": [
+          {
+            "WarehouseId": "7e618b65-f9aa-45e5-a807-bccec510618c",
+            "Name": "WA241f6a4ee4 Delta"
+          }
+        ],
+        "Skip": 0,
+        "Take": 50,
+        "More": false
+      }
+    }
+  },
+  {
+    "Scenario": "warehouse-page",
+    "Kind": "http",
+    "Observed": {
+      "operation": "List",
+      "legacyRoute": true,
+      "Status": 200,
+      "Body": {
+        "Entities": [
+          {
+            "WarehouseId": "009ee56c-56ea-4df6-8238-f84a8065d26b",
+            "Code": "WA241f6a4ee45",
+            "Name": "WA241f6a4ee4 Echo",
+            "IsActive": true,
+            "Version": "78e4eff7-6587-4f3f-92b8-b11ad6ee9d02"
+          }
+        ],
+        "TotalCount": 1,
+        "Skip": 0,
+        "Take": 50
+      }
+    }
+  }
+]

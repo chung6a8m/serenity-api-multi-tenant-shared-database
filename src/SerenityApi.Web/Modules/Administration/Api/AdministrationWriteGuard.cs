@@ -38,7 +38,7 @@ internal sealed class AdministrationWriteGuard(TargetPermissionEvaluator evaluat
             !caller.HasScope(ProofAuthentication.AdministrationWriteScope))
             throw AccessDenied();
         LockAdministration(unitOfWork);
-        await WarehouseWriteGuard.EnsureAsync(unitOfWork, caller, clock, cancellationToken);
+        await ApiTransactionGuard.EnsureAsync(unitOfWork, caller, clock, cancellationToken);
         await SecurityAuthorityUnavailableException.ReadAsync(async () =>
         {
             return (await SqlMapper.QueryAsync<long>(unitOfWork.Connection,
