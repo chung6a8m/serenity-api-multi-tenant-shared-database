@@ -1,0 +1,12 @@
+{
+  "SourceCommit": "837bc25aa3a67e6ed65615811d712112e9cb98a1",
+  "SourceTree": "23bdaeb8c22a423534a17ad9ddeb1c18fe0104ab",
+  "Environment": "Windows x64 10.0.26300, SQL Server 2017 Developer 14.0.2150.2, .NET SDK 10.0.404, .NET runtime 10.0.15, Development TestServer",
+  "CapturedDate": "2026-12-06 Asia/Bangkok",
+  "Passed": 54,
+  "Failed": 0,
+  "Skipped": 0,
+  "ReceiptFile": "local-sql2017.json",
+  "ReceiptCount": 7,
+  "Sha256": "969b9f43079f66de3bfe9918da6dcef038963d51cd7e70257b81c5bac8e07d9f"
+}
