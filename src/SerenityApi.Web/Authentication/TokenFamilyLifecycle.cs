@@ -9,7 +9,7 @@ using static OpenIddict.Server.OpenIddictServerEvents;
 namespace SerenityApi.Authentication;
 
 internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider clock, IServiceScopeFactory scopes,
-    IHttpContextAccessor http, ILogger<TokenFamilyLifecycle> logger) :
+    IHttpContextAccessor http, TenantAuthority tenantAuthority, TenantProof tenantProof, ILogger<TokenFamilyLifecycle> logger) :
     IOpenIddictServerHandler<ValidateTokenContext>,
     IOpenIddictServerHandler<ProcessSignInContext>,
     IOpenIddictServerHandler<ProcessErrorContext>
@@ -29,6 +29,12 @@ internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider 
             return;
 
         var clientId = request.ClientId;
+        if (!TenantProof.TryReadTenant(principal, out var tenantId) ||
+            tenantId.HasValue != (clientId == TenantProof.ClientId) || (tenantId.HasValue && !tenantProof.Enabled))
+        {
+            context.Reject(Errors.InvalidToken);
+            return;
+        }
         if (Registry is { } registry &&
             (await registry.GetCurrentAsync(clientId, context.CancellationToken) is not { } current ||
                 !MatchesRegistration(principal, current) || !principal.HasPresenter(current.ClientId)))
@@ -100,6 +106,12 @@ internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider 
             return;
         }
 
+        if (!TenantProof.TryReadTenant(principal, out var tenantId))
+        {
+            context.Reject(Errors.InvalidGrant);
+            return;
+        }
+
         if (context.Request.IsAuthorizationCodeGrantType())
         {
             var subject = principal.GetClaim(Claims.Subject) ?? throw new InvalidOperationException("Missing subject.");
@@ -122,6 +134,14 @@ internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider 
                 return;
             }
 
+            var tenantVersion = principal.GetClaim(TenantProof.VersionClaim);
+            if (tenantId is { } tenant &&
+                !await HasCurrentTenantAuthority(tenant, subject, tenantVersion, context.CancellationToken))
+            {
+                context.Reject(Errors.InvalidGrant);
+                return;
+            }
+
             var idleExpiresAt = now + TokenFamily.IdleLifetime;
             var family = new TokenFamily
             {
@@ -129,6 +149,8 @@ internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider 
                 BrowserLoginId = login.Id,
                 Subject = subject,
                 SecurityRevision = revision,
+                TenantId = tenantId,
+                TenantAuthorityVersion = tenantVersion,
                 ClientId = clientId,
                 ClientGeneration = registrationGeneration,
                 AuthorizationId = principal.GetAuthorizationId() ?? throw new InvalidOperationException("Missing authorization."),
@@ -142,6 +164,7 @@ internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider 
             absoluteDeadline = family.AbsoluteExpiresAt;
             idleDeadline = family.IdleExpiresAt;
             BrowserLogin.Clear(principal);
+            principal.SetClaim(TenantProof.VersionClaim, (string?)null);
             principal.SetClaim(TokenFamily.IdClaim, family.Id.ToString("D"));
             principal.FindFirst(TokenFamily.IdClaim)!.SetDestinations(Destinations.AccessToken);
             principal.FindFirst(ManagedClientGuard.GenerationClaim)?.SetDestinations(Destinations.AccessToken);
@@ -157,6 +180,18 @@ internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider 
         }
 
         var bound = TokenFamily.BoundTo(database.TokenFamilies, principal, context.ClientId);
+        if (tenantId is { } refreshTenant)
+        {
+            var tenantVersion = await bound.Select(family => family.TenantAuthorityVersion)
+                .SingleOrDefaultAsync(context.CancellationToken);
+            if (!await HasCurrentTenantAuthority(refreshTenant, principal.GetClaim(Claims.Subject), tenantVersion,
+                    context.CancellationToken))
+            {
+                context.Reject(Errors.InvalidGrant);
+                return;
+            }
+        }
+
         var updated = await bound.Where(family => family.RevokedAt == null && family.RefreshGeneration == generation &&
                 family.IdleExpiresAt > now && family.AbsoluteExpiresAt > now)
             .ExecuteUpdateAsync(setters => setters
@@ -188,6 +223,11 @@ internal sealed class TokenFamilyLifecycle(AuthDbContext database, TimeProvider 
         idleDeadline = deadlines.IdleExpiresAt;
         principal.SetClaim(TokenFamily.GenerationClaim, (generation + 1).ToString(CultureInfo.InvariantCulture));
     }
+
+    private async Task<bool> HasCurrentTenantAuthority(Guid tenantId, string? subject, string? expectedVersion,
+        CancellationToken cancellationToken) =>
+        expectedVersion is not null && AccountRevision.TryReadSubject(subject, out var userId) &&
+        (await tenantAuthority.ReadAsync(tenantId, userId, cancellationToken))?.Version == expectedVersion;
 
     private static bool MatchesRegistration(ClaimsPrincipal principal, ManagedClientSnapshot current) =>
         ManagedClientGuard.TryReadGeneration(principal, out var generation) && generation == current.Generation &&

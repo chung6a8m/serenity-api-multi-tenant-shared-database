@@ -49,6 +49,10 @@ public sealed class TenantCatalogSqlTests(ApiFixture fixture, ITestOutputHelper 
                     + (SELECT COUNT(*) FROM dbo.Tenants WHERE IsActive = 0)
                     + (SELECT COUNT(*) FROM dbo.TenantMemberships WHERE IsActive = 0);
                 """));
+            Assert.Equal(6, await Scalar(sql, """
+                SELECT (SELECT COUNT(*) FROM dbo.Tenants WHERE SecurityRevision = 0)
+                    + (SELECT COUNT(*) FROM dbo.TenantMemberships WHERE SecurityRevision = 0);
+                """));
 
             seed.CommandText = """
                 UPDATE dbo.Organizations SET IsActive = 1;
@@ -99,7 +103,7 @@ public sealed class TenantCatalogSqlTests(ApiFixture fixture, ITestOutputHelper 
             JOIN dbo.Organizations o ON o.OrganizationId = t.OrganizationId
             JOIN dbo.Users u ON u.UserId = m.UserId
             WHERE o.IsActive = 1 AND t.IsActive = 1 AND m.IsActive = 1
-                AND t.SecurityRevision = 0 AND m.SecurityRevision = 0
+                AND t.SecurityRevision = 1 AND m.SecurityRevision = 1
                 AND o.InsertDate <= SYSUTCDATETIME() AND t.InsertDate <= SYSUTCDATETIME()
                 AND m.InsertDate <= SYSUTCDATETIME()
             ORDER BY o.Code, u.Username;

@@ -36,6 +36,37 @@ public static class AuthenticationMigration
         if (!seedProofClients)
             return;
         var applications = scope.ServiceProvider.GetRequiredService<IOpenIddictApplicationManager>();
+        if (scope.ServiceProvider.GetRequiredService<TenantProof>().Enabled)
+        {
+            if (await scopes.FindByNameAsync(TenantProof.Scope, cancellationToken) is null)
+            {
+                await scopes.CreateAsync(new OpenIddictScopeDescriptor
+                {
+                    Name = TenantProof.Scope,
+                    DisplayName = "Read authenticated tenant context",
+                    Resources = { TenantProof.Audience }
+                }, cancellationToken);
+            }
+            if (await applications.FindByClientIdAsync(TenantProof.ClientId, cancellationToken) is null)
+            {
+                await applications.CreateAsync(new OpenIddictApplicationDescriptor
+                {
+                    ApplicationType = ApplicationTypes.Web,
+                    ClientId = TenantProof.ClientId,
+                    ClientType = ClientTypes.Public,
+                    DisplayName = "MTSD tenant authority proof",
+                    RedirectUris = { new Uri(ProofAuthentication.RedirectUri) },
+                    Permissions =
+                    {
+                        Permissions.Endpoints.Authorization, Permissions.Endpoints.Token,
+                        Permissions.GrantTypes.AuthorizationCode, Permissions.GrantTypes.RefreshToken,
+                        Permissions.ResponseTypes.Code, Permissions.Prefixes.Scope + TenantProof.Scope
+                    },
+                    Requirements = { Requirements.Features.ProofKeyForCodeExchange }
+                }, cancellationToken);
+            }
+        }
+
         (string ClientId, string DisplayName, string RedirectUri, string ApplicationType)[] clients =
         [
             (ProofAuthentication.ClientId, "SAPI proof client", ProofAuthentication.RedirectUri, ApplicationTypes.Web),

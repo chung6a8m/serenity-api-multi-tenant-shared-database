@@ -17,7 +17,8 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
             statusCode: ready ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable);
     }
 
-    internal async Task<bool> DatabaseReadyAsync(bool administrationReads, bool administrationWrites, CancellationToken cancellationToken)
+    internal async Task<bool> DatabaseReadyAsync(bool administrationReads, bool administrationWrites, bool tenantProof,
+        CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         deadline.CancelAfter(TimeSpan.FromSeconds(5));
@@ -49,7 +50,17 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
                 SELECT TOP (0) * FROM dbo.PermissionGeneration;
                 SELECT TOP (0) * FROM dbo.Warehouses;
                 SELECT TOP (0) UserId, SecurityRevision, CompletedAt FROM dbo.AccountTokenRevocations;
-                SELECT TOP (0) Id, SecurityRevision, ClientGeneration, RevokedAt, CleanupCompletedAt FROM auth.TokenFamilies;
+                SELECT TOP (0) Id, SecurityRevision, ClientGeneration, TenantId, TenantAuthorityVersion, RevokedAt, CleanupCompletedAt FROM auth.TokenFamilies;
+                IF @tenantProof = 1
+                BEGIN
+                    SELECT TOP (0) TenantId, Name, IsActive, SecurityRevision FROM dbo.Tenants;
+                    SELECT TOP (0) TenantId, UserId, IsActive, SecurityRevision, MembershipStamp FROM dbo.TenantMemberships;
+                    IF (SELECT COUNT(*) FROM sys.triggers WHERE is_disabled = 0 AND object_id IN (
+                        OBJECT_ID(N'dbo.TR_Tenants_AuthorityRevision', N'TR'),
+                        OBJECT_ID(N'dbo.TR_TenantMemberships_AuthorityRevision', N'TR')
+                    )) <> 2
+                        THROW 51044, 'Tenant authority triggers are unavailable.', 1;
+                END;
                 SELECT TOP (0) Id, RevokedAt FROM auth.BrowserLoginSessions;
                 SELECT TOP (0) Id, ClientId FROM auth.OpenIddictApplications;
                 SELECT TOP (0) Id, Status FROM auth.OpenIddictAuthorizations;
@@ -101,6 +112,7 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
                 """;
             command.Parameters.Add("@administrationReads", SqlDbType.Bit).Value = administrationReads;
             command.Parameters.Add("@administrationWrites", SqlDbType.Bit).Value = administrationWrites;
+            command.Parameters.Add("@tenantProof", SqlDbType.Bit).Value = tenantProof;
             await command.ExecuteNonQueryAsync(deadline.Token);
             if (Interlocked.Exchange(ref databaseUnavailable, 0) != 0)
                 logger.LogInformation("Security database readiness recovered.");

@@ -1,0 +1,27 @@
+{
+  "SourceCommit": "a7ff693048f4f3872b4a7e7f38923641cb69c4dd",
+  "SourceTree": "bcc9e686c8fd68ad17b6b40af58370ed364b9adf",
+  "CapturedFromUtc": "2026-12-06T09:07:02.6593674Z",
+  "CapturedThroughUtc": "2026-12-06T09:07:30.4433802Z",
+  "Environment": {
+    "OperatingSystem": "Windows x64 10.0.26300",
+    "SqlServer": "SQL Server 2017 Developer 14.0.2150.2",
+    "DotNetSdk": "10.0.404",
+    "DotNetRuntime": "10.0.15",
+    "OpenIddict": "7.10.1",
+    "Host": "Development TestServer / synthetic database"
+  },
+  "RunnerSummary": "SerenityApi.IntegrationTests  Total: 68, Errors: 0, Failed: 0, Skipped: 0, Not Run: 0, Time: 27.537s",
+  "TestClasses": [
+    "TenantAuthorityTests",
+    "ManagedAuthenticationKeysTests",
+    "ManagedClientLifecycleTests",
+    "ManagedClientRegistrationTests",
+    "TenantCatalogSqlTests",
+    "EndpointInventoryTests",
+    "BootstrapTests"
+  ],
+  "ReceiptFile": "local-sql2017.json",
+  "ReceiptCount": 29,
+  "Sha256": "1ab257f879646029bab570fa7a4ec8ec03c5bf4f39ded6ef56963cd0bcefedb7"
+}

@@ -32,6 +32,9 @@ public partial class Program
         var proofEnabled = builder.Environment.IsDevelopment() &&
             builder.Configuration.GetValue<bool>("Authentication:EnableProofClient");
         var managedEnabled = builder.Configuration.GetValue<bool>("Authentication:EnableManagedHost");
+        var tenantProofEnabled = builder.Configuration.GetValue<bool>(TenantProof.EnabledSetting);
+        if (tenantProofEnabled && (!proofEnabled || managedEnabled))
+            throw new InvalidOperationException("Tenant proof requires the isolated Development proof profile.");
         if (managedEnabled && proofEnabled)
             throw new InvalidOperationException("Choose one authentication host profile.");
         using var managedKeys = managedEnabled
@@ -58,7 +61,7 @@ public partial class Program
             builder.Logging.AddFilter("OpenIddict", LogLevel.None);
             builder.Logging.AddFilter("Microsoft.IdentityModel", LogLevel.None);
             builder.Services.AddSingleton<OperationsHealth>();
-            builder.Services.AddProofAuthentication(managedKeys, proofEnabled, managedClients);
+            builder.Services.AddProofAuthentication(managedKeys, proofEnabled, managedClients, tenantProofEnabled);
         }
 
         await using var app = builder.Build();
@@ -172,7 +175,7 @@ public partial class Program
             app.MapGet("/health/ready", async (HttpContext context, OperationsHealth health) =>
             {
                 var ready = await health.DatabaseReadyAsync(proofEnabled || administrationEnabled,
-                    proofEnabled || administrationWritesEnabled, context.RequestAborted);
+                    proofEnabled || administrationWritesEnabled, tenantProofEnabled, context.RequestAborted);
                 if (ready && managedKeys is not null)
                     ready = health.KeysReady(managedKeys, app.Services);
                 if (ready && managedEnabled)
@@ -192,6 +195,14 @@ public partial class Program
                 return OperationsHealth.ProbeResponse(context, ready);
             }).ShortCircuit();
             app.MapControllers();
+        }
+        if (tenantProofEnabled)
+        {
+            app.MapGet(TenantProof.Endpoint, (ITenantContext tenant) =>
+                Results.Json(new { tenant.TenantId, tenant.UserId }, JSON.Defaults.Strict))
+                .WithMetadata(new TenantProof.TenantProofEndpoint())
+                .RequireAuthorization(TenantProof.Policy)
+                .ExcludeFromDescription();
         }
         if (proofEnabled)
         {

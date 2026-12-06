@@ -4,7 +4,8 @@ namespace SerenityApi.Initialization;
 
 internal static class ApiHttpBoundary
 {
-    public static bool AppliesTo(HttpContext context) => context.Request.Path.StartsWithSegments("/api/v1");
+    public static bool AppliesTo(HttpContext context) =>
+        context.Request.Path.StartsWithSegments("/api/v1") || TenantProof.IsEndpoint(context);
 
     public static void UseApiHttpBoundary(this WebApplication app) => app.UseWhen(AppliesTo, api =>
     {

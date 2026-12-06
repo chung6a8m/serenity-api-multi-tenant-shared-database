@@ -1,0 +1,29 @@
+﻿# MTSD-02A — Kiểm chứng tenant authority
+
+MTSD-02A bổ sung tenant selection và authority vào Authorization Code + PKCE hiện có. Phạm vi phát hành là **ISOLATION IN PROGRESS**. Điều kiện cho traffic đa tenant thuộc [roadmap](roadmap.md), và các quyết định về boundary nằm trong [ADR shared database](ADR-001-shared-database.md).
+
+## Profile và hợp đồng kiểm chứng
+
+Chỉ bật `Authentication:EnableTenantProof=true` cùng `Authentication:EnableProofClient=true` trong môi trường Development cách ly, với SQL synthetic. Host từ chối khởi động nếu yêu cầu bật tenant proof trên managed profile hoặc khi Development proof bị tắt.
+
+| Bề mặt | Hành vi |
+| --- | --- |
+| `GET/POST /connect/authorize` | Client synthetic `mtsd-tenant-proof` dùng redirect URI `https://client.example.test/callback`, S256 và scope `tenant.context` cùng `offline_access` nếu cần refresh. Chọn một `tenant_id` GUID chính tắc. Server kiểm tenant và membership active theo subject hiện hành. Consent hiển thị tenant đã chọn và giữ CSRF. Receipt consent được Data Protection ràng buộc với browser login, subject, client, scope, redirect, state, PKCE, tenant và authority version. |
+| `POST /connect/token` | Đổi code và rotation kiểm lại authority cùng giao dịch ghi token/family hiện hữu. Code mang tenant đã duyệt và authority version nội bộ. Access token mang claim `tenant_id` với audience `tenant-context-proof`. Refresh giữ tenant của family và từ chối `tenant_id` hoặc `X-Tenant-Id` ở token endpoint. Chuyển tenant bằng authorization flow mới. |
+| `GET /api/v2/tenant-context` | Chỉ có trong profile kiểm chứng. Dùng bearer và scope riêng, trả `TenantId` và `UserId` từ `ITenantContext` bất biến của request. `X-Tenant-Id` tùy chọn phải là một GUID đúng tenant của token. Auth lỗi trả 401, không có context. Lỗi SQL authority theo boundary 503 hiện có. |
+| `/api/v1/*` | Warehouse, Administration, `/me` và sessions tiếp tục dùng contract legacy. Tenant bearer bị từ chối tại bearer validation. List/revoke từng phiên legacy chỉ truy cập family có tenant NULL. Logout theo browser login và revoke-all theo tài khoản vẫn thu hồi tất cả family trong boundary tương ứng. |
+| Default, managed và route Serene đã đóng | Route proof v2 không được đăng ký. Các bề mặt `/Services/*`, DynamicData/DynJS, File/Export và UI admin giữ trạng thái theo inventory hiện hành. |
+
+Probe trả hai ID để chứng minh cấu hình authorization. OpenAPI và SDK v1 tiếp tục mô tả bề mặt sản phẩm single-tenant. MTSD-02B xử lý capability và active tenant trong `/me`. MTSD-03A/03B mới đưa `ITenantContext` vào Warehouse.
+
+## SQL authority và nâng cấp
+
+- FluentMigrator `20261206140000` thêm `dbo.TenantMemberships.MembershipStamp`. SQL cấp GUID mới cho row hiện có. Khi insert, regrant hoặc import membership, bỏ cột stamp để SQL cấp giá trị mới kể cả khi tenant và user giống một row đã bị xóa. Trigger giữ identity bất biến khi update và revision tăng dần. Đổi `IsActive` tự tăng revision nếu writer chưa tăng trong cùng câu lệnh.
+- EF Core migration `20261206083820_TenantAuthorityBinding` thêm `TenantId` và version authority vào `auth.TokenFamilies`. Hai field đồng thời NULL cho family legacy, hoặc đồng thời có giá trị cho family tenant. Version ghép tenant revision, membership revision và membership stamp. Refresh và bearer đối chiếu live qua SQL của Serenity, không dùng cache quyền tenant.
+- Trong code exchange và refresh rotation, SQL giữ shared locks tới lúc giao dịch issuance commit. Nếu thu hồi membership đã khóa row trước, issuance chờ rồi đối chiếu trạng thái đã commit. Bearer mới đọc authority hiện hành ngay trong request. Proof chỉ trả context. Kiểm và khóa transactional cho truy vấn/ghi Warehouse thuộc MTSD-03.
+- Version trên family đổi hiệu lực theo revision của tenant/membership và theo vòng đời stamp. Sau khi mở lại tenant hoặc membership, client phải chạy authorization flow mới. Organization là nhóm quản trị trong catalog. Đình chỉ quyền truy cập cho cả organization cần đổi trạng thái các tenant tương ứng.
+- Chạy hai migration owner qua lệnh `--migrate` hiện có. Khi rollback binary, giữ schema mới để bảo toàn membership stamp và token-family binding. Managed/default giữ profile proof tắt. Database synthetic từng phát tenant token cần được giữ cách ly hoặc hủy theo lifecycle fixture trước khi quay về binary cũ. Nếu phục hồi snapshot hoặc import dữ liệu lịch sử có giữ lại stamp, chạy cổng offline invalidation trước khi mở lại truy cập. [Runbook recovery](../operations/sapi-04a-recovery.md#restore-từ-snapshot-cũ).
+
+## Kiểm chứng
+
+`TenantAuthorityTests` tạo tenant A/B trong cùng SQL Server, với A-only, B-only và A+B. Test dùng login, consent, PKCE và HTTP bearer thật. [Hồ sơ kiểm chứng](../evidence/MTSD-02A/closeout.md).

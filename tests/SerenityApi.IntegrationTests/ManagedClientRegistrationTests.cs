@@ -24,6 +24,8 @@ public sealed class ManagedClientRegistrationTests
 
     [Theory]
     [InlineData("ClientId", "SAPI-PROOF")]
+    [InlineData("ClientId", "mtsd-tenant-proof")]
+    [InlineData("ClientId", "MTSD-TENANT-PROOF")]
     [InlineData("Kind", "Confidential")]
     [InlineData("ClientSecret", "synthetic-marker")]
     [InlineData("AllowedScopes:0", "unknown")]
