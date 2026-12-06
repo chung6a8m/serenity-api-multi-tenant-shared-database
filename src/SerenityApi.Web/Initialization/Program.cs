@@ -203,6 +203,11 @@ public partial class Program
                 .WithMetadata(new TenantProof.TenantProofEndpoint())
                 .RequireAuthorization(TenantProof.Policy)
                 .ExcludeFromDescription();
+            app.MapGet(TenantMe.Path, TenantMe.GetAsync)
+                .WithMetadata(new TenantProof.TenantProofEndpoint())
+                .RequireAuthorization(TenantProof.Policy)
+                .RequireCors(ProofAuthentication.SessionCorsPolicy)
+                .ExcludeFromDescription();
         }
         if (proofEnabled)
         {

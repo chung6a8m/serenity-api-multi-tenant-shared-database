@@ -29,4 +29,6 @@ Quy ước: mỗi ID bắt đầu ở **NOT_VERIFIED**. Phải lưu commit SHA, 
 
 **Blocker nghiêm trọng:** bất kỳ lộ B qua List, Retrieve, Lookup, Admin, Role Reference, refresh hoặc cache; schema thiếu ràng buộc tenant trên mutation path; quyền platform cấp ngầm; SQL false PASS; hoặc tiếp tục khi security authority không sẵn sàng; kích hoạt tenant thứ hai trước activation gate; hoặc áp `NOT NULL` trước khi write handlers tương thích. Khi blocker xuất hiện, giữ PR chưa merge và ghi evidence.
 
-Các ID chưa có bằng chứng trong hồ sơ MTSD-01A, MTSD-01B hoặc MTSD-02A giữ trạng thái **NOT_VERIFIED**.
+MTSD-02B bổ sung đối chứng profile cho MT-AUTH-01/03/04 và phần capability ban đầu của MT-ADMIN-02. [Hồ sơ kiểm chứng](../evidence/MTSD-02B/closeout.md).
+
+Các phần chưa có bằng chứng giữ trạng thái **NOT_VERIFIED**.

@@ -40,8 +40,8 @@ public sealed partial class TenantAuthorityTests(TenantProofFixture fixture) : I
         Assert.Equal(HttpStatusCode.NotFound, absent.StatusCode);
 
         var ordinaryRoutes = Routes(disabled.Services);
-        var extra = Assert.Single(Routes(fixture.Host.Services).Except(ordinaryRoutes));
-        Assert.Equal("GET /api/v2/tenant-context", extra);
+        Assert.Equal(new[] { "GET /api/v2/me", "GET /api/v2/tenant-context" },
+            Routes(fixture.Host.Services).Except(ordinaryRoutes).Order(StringComparer.Ordinal));
         Assert.Empty(ordinaryRoutes.Except(Routes(fixture.Host.Services)));
         using var client = fixture.CreateClient();
         using var anonymous = await client.GetAsync(Path, Cancellation);

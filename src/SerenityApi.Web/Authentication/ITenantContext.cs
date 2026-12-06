@@ -7,4 +7,4 @@ public interface ITenantContext
     int UserId { get; }
 }
 
-internal sealed record TenantContext(Guid TenantId, int UserId) : ITenantContext;
+internal sealed record TenantContext(Guid TenantId, int UserId, string AuthorityVersion) : ITenantContext;

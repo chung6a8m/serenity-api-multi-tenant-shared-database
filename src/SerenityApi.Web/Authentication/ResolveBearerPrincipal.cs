@@ -76,7 +76,7 @@ internal sealed class ResolveBearerPrincipal(IApiPrincipalAdapter adapter, Accou
         if (tenantId is { } currentTenant)
         {
             identity.SetClaim(TenantProof.TenantIdClaim, currentTenant.ToString("D"));
-            http!.Features.Set<ITenantContext>(new TenantContext(currentTenant, userId));
+            http!.Features.Set<ITenantContext>(new TenantContext(currentTenant, userId, activeFamily.TenantAuthorityVersion!));
         }
         if (registration is not null)
             ManagedClientGuard.Bind(identity, registration);

@@ -17,8 +17,29 @@ public sealed class TenantAuthority(AuthDbContext database)
             """, new { tenantId, userId }, database.Database.CurrentTransaction?.GetDbTransaction(),
             cancellationToken: cancellationToken)).SingleOrDefault();
 
+    internal async Task<ProfileMembership[]> ReadProfileAsync(int userId, long accountRevision, CancellationToken cancellationToken) =>
+        (await SqlMapper.QueryAsync<ProfileMembership>(database.Database.GetDbConnection(), """
+            SELECT t.TenantId, t.Name, u.DisplayName, t.SecurityRevision AS TenantRevision,
+                m.SecurityRevision AS MembershipRevision, m.MembershipStamp
+            FROM dbo.TenantMemberships AS m WITH (HOLDLOCK)
+            INNER JOIN dbo.Tenants AS t WITH (HOLDLOCK) ON t.TenantId = m.TenantId
+            INNER JOIN dbo.Users AS u WITH (HOLDLOCK) ON u.UserId = m.UserId
+            WHERE m.UserId = @userId AND m.IsActive = 1 AND t.IsActive = 1
+                AND u.IsActive = 1 AND u.SecurityRevision = @accountRevision
+            ORDER BY t.Name, t.TenantId;
+            """, new { userId, accountRevision }, cancellationToken: cancellationToken)).ToArray();
+
+    internal sealed record ProfileMembership(Guid TenantId, string Name, string DisplayName,
+        long TenantRevision, long MembershipRevision, Guid MembershipStamp)
+    {
+        internal string Version => FormatVersion(TenantRevision, MembershipRevision, MembershipStamp);
+    }
+
     internal sealed record Membership(string Name, long TenantRevision, long MembershipRevision, Guid MembershipStamp)
     {
-        internal string Version => FormattableString.Invariant($"{TenantRevision}:{MembershipRevision}:{MembershipStamp:D}");
+        internal string Version => FormatVersion(TenantRevision, MembershipRevision, MembershipStamp);
     }
+
+    private static string FormatVersion(long tenantRevision, long membershipRevision, Guid membershipStamp) =>
+        FormattableString.Invariant($"{tenantRevision}:{membershipRevision}:{membershipStamp:D}");
 }

@@ -1,0 +1,140 @@
+[
+  {
+    "Scenario": "tenant-profile",
+    "Kind": "http",
+    "Observed": {
+      "StatusCode": 200,
+      "NoStore": true,
+      "Body": {
+        "Subject": "29",
+        "DisplayName": "sapi-tenant-a-48aa51aa6d5145739d6945ea89f77770",
+        "ActiveTenantId": "109d93c5-1eb4-4839-98da-16ee9e94d845",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "109d93c5-1eb4-4839-98da-16ee9e94d845",
+            "Name": "Tenant A"
+          }
+        ],
+        "Permissions": [],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-profile",
+    "Kind": "http",
+    "Observed": {
+      "StatusCode": 200,
+      "NoStore": true,
+      "Body": {
+        "Subject": "30",
+        "DisplayName": "sapi-tenant-b-ce2fc6ef9f2a474fa4dfc9820c4f7166",
+        "ActiveTenantId": "ae064858-aec5-4467-8f2e-883019a67c3f",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "ae064858-aec5-4467-8f2e-883019a67c3f",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-profile",
+    "Kind": "http",
+    "Observed": {
+      "StatusCode": 200,
+      "NoStore": true,
+      "Body": {
+        "Subject": "31",
+        "DisplayName": "sapi-tenant-both-f41692a91a684f3ab5944e7f98440bde",
+        "ActiveTenantId": "109d93c5-1eb4-4839-98da-16ee9e94d845",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "109d93c5-1eb4-4839-98da-16ee9e94d845",
+            "Name": "Tenant A"
+          },
+          {
+            "TenantId": "ae064858-aec5-4467-8f2e-883019a67c3f",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-profile",
+    "Kind": "http",
+    "Observed": {
+      "StatusCode": 200,
+      "NoStore": true,
+      "Body": {
+        "Subject": "31",
+        "DisplayName": "sapi-tenant-both-f41692a91a684f3ab5944e7f98440bde",
+        "ActiveTenantId": "ae064858-aec5-4467-8f2e-883019a67c3f",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "109d93c5-1eb4-4839-98da-16ee9e94d845",
+            "Name": "Tenant A"
+          },
+          {
+            "TenantId": "ae064858-aec5-4467-8f2e-883019a67c3f",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  },
+  {
+    "Scenario": "tenant-profile",
+    "Kind": "http",
+    "Observed": {
+      "StatusCode": 200,
+      "NoStore": true,
+      "Body": {
+        "Subject": "31",
+        "DisplayName": "sapi-tenant-both-f41692a91a684f3ab5944e7f98440bde",
+        "ActiveTenantId": "ae064858-aec5-4467-8f2e-883019a67c3f",
+        "TenantRevision": 0,
+        "MembershipRevision": 0,
+        "Tenants": [
+          {
+            "TenantId": "ae064858-aec5-4467-8f2e-883019a67c3f",
+            "Name": "Tenant B"
+          }
+        ],
+        "Permissions": [],
+        "Operations": [
+          "Me.Get",
+          "TenantContext.Get"
+        ]
+      }
+    }
+  }
+]
