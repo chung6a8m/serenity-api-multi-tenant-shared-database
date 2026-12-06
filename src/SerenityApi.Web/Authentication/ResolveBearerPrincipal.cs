@@ -20,7 +20,7 @@ internal sealed class ResolveBearerPrincipal(IApiPrincipalAdapter adapter, Accou
         var clientId = validated.GetClaim(Claims.ClientId);
         var tenantEndpoint = http is not null && TenantProof.IsEndpoint(http);
         if (!TenantProof.TryReadTenant(validated, out var tenantId) || tenantEndpoint != tenantId.HasValue ||
-            tenantId.HasValue != (clientId == TenantProof.ClientId) ||
+            tenantId.HasValue != (TenantProof.IsClient(clientId)) ||
             (tenantId.HasValue && (!tenantProof.Enabled || !validated.HasAudience(TenantProof.Audience))) ||
             (http is not null && !HeaderMatches(http, tenantId)))
         {

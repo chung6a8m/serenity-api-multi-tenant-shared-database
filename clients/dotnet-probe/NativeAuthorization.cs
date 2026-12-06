@@ -5,6 +5,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using Duende.IdentityModel.Client;
+using Microsoft.AspNetCore.WebUtilities;
 using SerenityApi.Sdk;
 
 namespace SerenityApi.DotnetProbe;
@@ -44,13 +45,13 @@ internal static class NativeAuthorization
             Timeout = TimeSpan.FromSeconds(10)
         };
 
-    internal static async Task<TokenSet> SignInAsync(HttpClient http, ClientProfile profile)
+    internal static async Task<TokenSet> SignInAsync(HttpClient http, ClientProfile profile, Guid? tenantId = null)
     {
         using var callbackTimeout = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         var state = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         var verifier = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
         var challenge = Base64Url.EncodeToString(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
-        var (code, redirect) = await GetCode(profile, state, challenge, callbackTimeout.Token);
+        var (code, redirect) = await GetCode(profile, state, challenge, callbackTimeout.Token, tenantId: tenantId);
 
         return ReadTokenSet(await http.RequestAuthorizationCodeTokenAsync(new AuthorizationCodeTokenRequest
         {
@@ -82,7 +83,7 @@ internal static class NativeAuthorization
     }
 
     internal static async Task<(string Code, string Redirect)> GetCode(ClientProfile profile, string state,
-        string challenge, CancellationToken cancellationToken, Action<Uri>? openBrowser = null)
+        string challenge, CancellationToken cancellationToken, Action<Uri>? openBrowser = null, Guid? tenantId = null)
     {
         var accepted = 0;
         var received = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -148,6 +149,8 @@ internal static class NativeAuthorization
         var authorize = new RequestUrl(new Uri(profile.Authority, "/connect/authorize").AbsoluteUri).CreateAuthorizeUrl(
             clientId: profile.ClientId, responseType: "code", scope: string.Join(' ', profile.Scopes), redirectUri: redirect.AbsoluteUri,
             state: state, codeChallenge: challenge, codeChallengeMethod: "S256", prompt: "login");
+        if (tenantId is { } selected)
+            authorize = QueryHelpers.AddQueryString(authorize, "tenant_id", selected.ToString("D"));
         if (openBrowser is not null)
         {
             openBrowser(new Uri(authorize));

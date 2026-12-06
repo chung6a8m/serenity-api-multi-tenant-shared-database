@@ -4,13 +4,22 @@ using SerenityApi.Sdk;
 
 const string warehouseId = "00000000-0000-4000-8000-000000000001";
 
-if (args.Length is < 1 or > 2 || args[0] is not ("reader" or "denied" or "warehouse") ||
-    (args.Length == 2 && (args[1] != "--refresh" || args[0] == "warehouse")) ||
-    !Uri.TryCreate(Environment.GetEnvironmentVariable("SAPI_PROBE_AUTHORITY"), UriKind.Absolute, out var authority) ||
+if (!Uri.TryCreate(Environment.GetEnvironmentVariable("SAPI_PROBE_AUTHORITY"), UriKind.Absolute, out var authority) ||
     authority.Scheme != Uri.UriSchemeHttps || authority.AbsolutePath != "/" || !string.IsNullOrEmpty(authority.UserInfo) ||
     !string.IsNullOrEmpty(authority.Query) || !string.IsNullOrEmpty(authority.Fragment))
 {
     Console.Error.WriteLine("Use warehouse mode, or reader/denied mode with optional --refresh. Set SAPI_PROBE_AUTHORITY to an HTTPS origin.");
+    return 2;
+}
+
+if (args is ["tenant", var firstTenant, var secondTenant] && Guid.TryParseExact(firstTenant, "D", out var tenantA) &&
+    Guid.TryParseExact(secondTenant, "D", out var tenantB) && tenantA != Guid.Empty && tenantB != Guid.Empty && tenantA != tenantB)
+    return await TenantProbe.RunAsync(authority, tenantA, tenantB);
+
+if (args.Length is < 1 or > 2 || args[0] is not ("reader" or "denied" or "warehouse") ||
+    (args.Length == 2 && (args[1] != "--refresh" || args[0] == "warehouse")))
+{
+    Console.Error.WriteLine("Use tenant TENANT_A TENANT_B, warehouse, reader, or denied.");
     return 2;
 }
 

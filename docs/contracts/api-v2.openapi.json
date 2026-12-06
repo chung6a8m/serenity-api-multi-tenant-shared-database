@@ -1,0 +1,4864 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Serenity tenant API",
+    "version": "2.0.0",
+    "description": "Development tenant proof. Use Authorization Code with S256 PKCE and tenant_id on the authorization request. Tenant changes require a new authorization."
+  },
+  "paths": {
+    "/api/v2/me": {
+      "get": {
+        "operationId": "GetMe",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantMeResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/tenant-context": {
+      "get": {
+        "operationId": "GetTenantContext",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantContextResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Membership/List": {
+      "post": {
+        "operationId": "AdminMembershipList",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantMemberPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantAdminPage"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Membership/SetActive": {
+      "post": {
+        "operationId": "AdminMembershipSetActive",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": false,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching resource is visible in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantMemberActiveSet"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Membership/SetPermissions": {
+      "post": {
+        "operationId": "AdminMembershipSetPermissions",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": false,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching resource is visible in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantMemberPermissionsSet"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Membership/SetRoles": {
+      "post": {
+        "operationId": "AdminMembershipSetRoles",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": false,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching resource is visible in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantMemberRolesSet"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Role/Create": {
+      "post": {
+        "operationId": "AdminRoleCreate",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": false,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantRoleItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A role with this name exists.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantRoleCreate"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Role/List": {
+      "post": {
+        "operationId": "AdminRoleList",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantRolePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantAdminPage"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Role/Lookup": {
+      "post": {
+        "operationId": "AdminRoleLookup",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantRoleLookupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantRoleLookupRequest"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Role/Reference": {
+      "post": {
+        "operationId": "AdminRoleReference",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TenantRoleReferenceResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Use paged lookup for a larger catalog.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantRoleReferenceRequest"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Administration/Role/SetPermissions": {
+      "post": {
+        "operationId": "AdminRoleSetPermissions",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": false,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching resource is visible in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TenantRolePermissionsSet"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Tenant:Admin"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Warehouse/Create": {
+      "post": {
+        "operationId": "WarehouseCreate",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": false,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseSaveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate code or stale Warehouse version.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseCreateInput"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Warehouse:Read",
+          "Warehouse:Create"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-requires-warehouse-cutover": true
+      }
+    },
+    "/api/v2/Warehouse/Delete": {
+      "post": {
+        "operationId": "WarehouseDelete",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": false,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmptyResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching resource is visible in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate code or stale Warehouse version.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseDeleteInput"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Warehouse:Read",
+          "Warehouse:Delete"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-requires-warehouse-cutover": true
+      }
+    },
+    "/api/v2/Warehouse/List": {
+      "post": {
+        "operationId": "WarehouseList",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehousePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ListInput"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Warehouse:Read"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Warehouse/Lookup": {
+      "post": {
+        "operationId": "WarehouseLookup",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseLookupResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseLookupRequest"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Warehouse:Read"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Warehouse/Retrieve": {
+      "post": {
+        "operationId": "WarehouseRetrieve",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": true,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching resource is visible in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RetrieveInput"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Warehouse:Read"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v2/Warehouse/Update": {
+      "post": {
+        "operationId": "WarehouseUpdate",
+        "security": [
+          {
+            "Bearer": []
+          }
+        ],
+        "x-safe-to-replay": false,
+        "responses": {
+          "200": {
+            "description": "Successful response.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WarehouseSaveResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or arguments.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing, invalid or stale tenant bearer token.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              },
+              "WWW-Authenticate": {
+                "required": true,
+                "description": "Bearer challenge; parameters vary with the rejection reason.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The caller lacks a permission in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No matching resource is visible in the active tenant.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Duplicate code or stale Warehouse version.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The request body exceeds the configured limit.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported request media type.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected server error.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Security authority or required schema unavailable.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "description": "Contains the no-store directive.",
+                "schema": {
+                  "type": "string",
+                  "pattern": "(^|,)\\s*[Nn][Oo]-[Ss][Tt][Oo][Rr][Ee]\\s*(,|$)"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ServiceFailure"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WarehouseUpdateInput"
+              }
+            }
+          }
+        },
+        "x-required-scopes": [
+          "tenant.context"
+        ],
+        "x-required-permissions": [
+          "Warehouse:Read",
+          "Warehouse:Update"
+        ],
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Tenant-Id",
+            "required": false,
+            "description": "Assert the tenant already bound to the bearer token.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "x-requires-warehouse-cutover": true
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Tenant-bound access token."
+      }
+    },
+    "schemas": {
+      "TenantMeResponse": {
+        "type": "object",
+        "properties": {
+          "Subject": {
+            "type": "string"
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "ActiveTenantId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "TenantRevision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "MembershipRevision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "PermissionRevision": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          },
+          "Tenants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantOption"
+            }
+          },
+          "Permissions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "Operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Subject",
+          "DisplayName",
+          "ActiveTenantId",
+          "TenantRevision",
+          "MembershipRevision",
+          "PermissionRevision",
+          "Tenants",
+          "Permissions",
+          "Operations"
+        ]
+      },
+      "TenantOption": {
+        "type": "object",
+        "properties": {
+          "TenantId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "Name": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "TenantId",
+          "Name"
+        ]
+      },
+      "TenantContextResponse": {
+        "type": "object",
+        "properties": {
+          "TenantId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "UserId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "TenantId",
+          "UserId"
+        ]
+      },
+      "ListInput": {
+        "type": "object",
+        "properties": {
+          "Skip": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Omitted or null uses zero."
+          },
+          "Take": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "The server uses 50 when absent, null or zero and caps positive values at 200."
+          },
+          "ExcludeTotalCount": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "IncludeMore": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "Sort": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "pattern": "^(WarehouseId|Code|Name|Note)( desc)?$",
+              "examples": [
+                "Name",
+                "Name desc"
+              ]
+            },
+            "maxItems": 4,
+            "uniqueItems": true,
+            "allOf": [
+              {
+                "not": {
+                  "type": "array",
+                  "allOf": [
+                    {
+                      "contains": {
+                        "const": "WarehouseId"
+                      }
+                    },
+                    {
+                      "contains": {
+                        "const": "WarehouseId desc"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "type": "array",
+                  "allOf": [
+                    {
+                      "contains": {
+                        "const": "Code"
+                      }
+                    },
+                    {
+                      "contains": {
+                        "const": "Code desc"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "type": "array",
+                  "allOf": [
+                    {
+                      "contains": {
+                        "const": "Name"
+                      }
+                    },
+                    {
+                      "contains": {
+                        "const": "Name desc"
+                      }
+                    }
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "type": "array",
+                  "allOf": [
+                    {
+                      "contains": {
+                        "const": "Note"
+                      }
+                    },
+                    {
+                      "contains": {
+                        "const": "Note desc"
+                      }
+                    }
+                  ]
+                }
+              }
+            ],
+            "description": "Each field may appear at most once, regardless of direction."
+          },
+          "Criteria": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "minItems": 3,
+            "maxItems": 3,
+            "items": {},
+            "prefixItems": [
+              {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "WarehouseId",
+                    "Code",
+                    "Name",
+                    "Note"
+                  ]
+                }
+              },
+              {
+                "type": "string",
+                "enum": [
+                  "=",
+                  "!=",
+                  "\u003E",
+                  "\u003E=",
+                  "\u003C",
+                  "\u003C="
+                ]
+              },
+              {
+                "type": "string",
+                "maxLength": 1000
+              }
+            ],
+            "allOf": [
+              {
+                "if": {
+                  "prefixItems": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "const": "WarehouseId"
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "prefixItems": [
+                    {},
+                    {},
+                    {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "prefixItems": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "const": "Code"
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "prefixItems": [
+                    {},
+                    {},
+                    {
+                      "type": "string",
+                      "maxLength": 32
+                    }
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "prefixItems": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "const": "Name"
+                      }
+                    }
+                  ]
+                },
+                "then": {
+                  "prefixItems": [
+                    {},
+                    {},
+                    {
+                      "type": "string",
+                      "maxLength": 256
+                    }
+                  ]
+                }
+              }
+            ],
+            "examples": [
+              [
+                [
+                  "Code"
+                ],
+                "=",
+                "SAPI-DEMO"
+              ]
+            ],
+            "description": "Native Serenity comparison criteria for a single public field. WarehouseId requires a UUID value."
+          },
+          "EqualityFilter": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WarehouseEqualityFilter"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filter by public field values. A null value is ignored."
+          },
+          "ExcludeColumns": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "WarehouseId",
+                "Code",
+                "Name",
+                "Note"
+              ]
+            },
+            "maxItems": 4,
+            "not": {
+              "type": "array",
+              "allOf": [
+                {
+                  "contains": {
+                    "const": "WarehouseId"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "Code"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "Name"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "Note"
+                  }
+                }
+              ]
+            },
+            "description": "At least one public column must remain in the projection."
+          },
+          "IncludeColumns": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "WarehouseId",
+                "Code",
+                "Name",
+                "Note"
+              ]
+            },
+            "maxItems": 4
+          },
+          "ContainsText": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false
+      },
+      "WarehouseEqualityFilter": {
+        "type": "object",
+        "properties": {
+          "WarehouseId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "Code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 32
+          },
+          "Name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 256
+          },
+          "Note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000
+          }
+        },
+        "additionalProperties": false
+      },
+      "WarehousePage": {
+        "type": "object",
+        "properties": {
+          "Entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarehouseRow"
+            },
+            "maxItems": 200
+          },
+          "TotalCount": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "Skip": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "Take": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "More": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Entities",
+          "TotalCount",
+          "Skip",
+          "Take"
+        ]
+      },
+      "WarehouseRow": {
+        "type": "object",
+        "properties": {
+          "WarehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Code": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "Name": {
+            "type": "string",
+            "maxLength": 256
+          },
+          "Note": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Omitted when null or excluded from selection."
+          },
+          "IsActive": {
+            "type": "boolean"
+          },
+          "Version": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "description": "Opaque version to supply on Update or Delete."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "IsActive",
+          "Version"
+        ]
+      },
+      "RetrieveInput": {
+        "type": "object",
+        "properties": {
+          "EntityId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ExcludeColumns": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "WarehouseId",
+                "Code",
+                "Name",
+                "Note"
+              ]
+            },
+            "maxItems": 4,
+            "not": {
+              "type": "array",
+              "allOf": [
+                {
+                  "contains": {
+                    "const": "WarehouseId"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "Code"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "Name"
+                  }
+                },
+                {
+                  "contains": {
+                    "const": "Note"
+                  }
+                }
+              ]
+            },
+            "description": "At least one public column must remain in the projection."
+          },
+          "IncludeColumns": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string",
+              "enum": [
+                "WarehouseId",
+                "Code",
+                "Name",
+                "Note"
+              ]
+            },
+            "maxItems": 4
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "EntityId"
+        ]
+      },
+      "WarehouseDetail": {
+        "type": "object",
+        "properties": {
+          "Entity": {
+            "$ref": "#/components/schemas/WarehouseRow"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Entity"
+        ]
+      },
+      "WarehouseLookupRequest": {
+        "type": "object",
+        "properties": {
+          "Search": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100,
+            "description": "Searches Code or Name after trimming. Omitted, null or whitespace-only values match all visible warehouses."
+          },
+          "Skip": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Omitted or null uses zero."
+          },
+          "Take": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "The server uses 50 when absent, null or zero and caps positive values at 200."
+          }
+        },
+        "additionalProperties": false
+      },
+      "WarehouseLookupResponse": {
+        "type": "object",
+        "properties": {
+          "Entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WarehouseLookupItem"
+            },
+            "maxItems": 200,
+            "description": "Ordered by Name, then WarehouseId."
+          },
+          "Skip": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "Take": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "More": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Entities",
+          "Skip",
+          "Take",
+          "More"
+        ]
+      },
+      "WarehouseLookupItem": {
+        "type": "object",
+        "properties": {
+          "WarehouseId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "Name": {
+            "type": "string",
+            "maxLength": 256
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "WarehouseId",
+          "Name"
+        ]
+      },
+      "WarehouseCreateInput": {
+        "type": "object",
+        "properties": {
+          "Entity": {
+            "$ref": "#/components/schemas/WarehouseCreateEntity"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Entity"
+        ]
+      },
+      "WarehouseCreateEntity": {
+        "type": "object",
+        "properties": {
+          "Code": {
+            "type": "string",
+            "maxLength": 32,
+            "x-max-utf16-length": 32,
+            "pattern": "\\S"
+          },
+          "Name": {
+            "type": "string",
+            "maxLength": 256,
+            "x-max-utf16-length": 256,
+            "pattern": "\\S"
+          },
+          "Note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "x-max-utf16-length": 1000
+          },
+          "IsActive": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Code",
+          "Name"
+        ]
+      },
+      "WarehouseSaveResponse": {
+        "type": "object",
+        "properties": {
+          "EntityId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "Version": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            },
+            "description": "New opaque version to supply on a later Update or Delete."
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "EntityId",
+          "Version"
+        ]
+      },
+      "WarehouseUpdateInput": {
+        "type": "object",
+        "properties": {
+          "EntityId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "Version": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "Entity": {
+            "$ref": "#/components/schemas/WarehouseUpdateEntity"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "EntityId",
+          "Version",
+          "Entity"
+        ]
+      },
+      "WarehouseUpdateEntity": {
+        "type": "object",
+        "properties": {
+          "Code": {
+            "type": "string",
+            "maxLength": 32,
+            "x-max-utf16-length": 32,
+            "pattern": "\\S"
+          },
+          "Name": {
+            "type": "string",
+            "maxLength": 256,
+            "x-max-utf16-length": 256,
+            "pattern": "\\S"
+          },
+          "Note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 1000,
+            "x-max-utf16-length": 1000,
+            "description": "Omit to keep the existing note. Send null to clear it."
+          },
+          "IsActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "minProperties": 1
+      },
+      "WarehouseDeleteInput": {
+        "type": "object",
+        "properties": {
+          "EntityId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "Version": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "EntityId",
+          "Version"
+        ]
+      },
+      "EmptyResponse": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      },
+      "TenantAdminPage": {
+        "type": "object",
+        "properties": {
+          "Skip": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "Take": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 200
+          }
+        },
+        "additionalProperties": false
+      },
+      "TenantRolePage": {
+        "type": "object",
+        "properties": {
+          "Entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantRoleItem"
+            },
+            "maxItems": 200
+          },
+          "More": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Entities",
+          "More"
+        ]
+      },
+      "TenantRoleItem": {
+        "type": "object",
+        "properties": {
+          "RoleId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "RoleName": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "RoleId",
+          "RoleName"
+        ]
+      },
+      "TenantRoleLookupRequest": {
+        "type": "object",
+        "properties": {
+          "Search": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "Skip": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "Omitted or null uses zero."
+          },
+          "Take": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647,
+            "description": "The server uses 50 when absent, null or zero and caps positive values at 200."
+          }
+        },
+        "additionalProperties": false
+      },
+      "TenantRoleLookupResponse": {
+        "type": "object",
+        "properties": {
+          "Entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantRoleItem"
+            },
+            "maxItems": 200
+          },
+          "Skip": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "Take": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "More": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Entities",
+          "Skip",
+          "Take",
+          "More"
+        ]
+      },
+      "TenantRoleReferenceRequest": {
+        "type": "object",
+        "properties": {
+          "KnownRevision": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-Fa-f]{64}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "TenantRoleReferenceResponse": {
+        "type": "object",
+        "properties": {
+          "Revision": {
+            "type": "string",
+            "pattern": "^[0-9A-Fa-f]{64}$"
+          },
+          "Unchanged": {
+            "type": "boolean"
+          },
+          "Entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantRoleItem"
+            },
+            "maxItems": 500
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Revision",
+          "Unchanged",
+          "Entities"
+        ]
+      },
+      "TenantRoleCreate": {
+        "type": "object",
+        "properties": {
+          "RoleName": {
+            "type": "string",
+            "maxLength": 100
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "RoleName"
+        ]
+      },
+      "TenantRolePermissionsSet": {
+        "type": "object",
+        "properties": {
+          "RoleId": {
+            "type": "string",
+            "format": "uuid",
+            "not": {
+              "const": "00000000-0000-0000-0000-000000000000"
+            }
+          },
+          "PermissionKeys": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "Warehouse:Read",
+                "Warehouse:Create",
+                "Warehouse:Update",
+                "Warehouse:Delete"
+              ]
+            },
+            "maxItems": 4,
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "RoleId",
+          "PermissionKeys"
+        ]
+      },
+      "TenantMemberPage": {
+        "type": "object",
+        "properties": {
+          "Entities": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantMemberItem"
+            },
+            "maxItems": 200
+          },
+          "More": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Entities",
+          "More"
+        ]
+      },
+      "TenantMemberItem": {
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "DisplayName": {
+            "type": "string"
+          },
+          "IsActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "UserId",
+          "DisplayName",
+          "IsActive"
+        ]
+      },
+      "TenantMemberRolesSet": {
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "RoleIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "not": {
+                "const": "00000000-0000-0000-0000-000000000000"
+              }
+            },
+            "maxItems": 128,
+            "uniqueItems": true
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "UserId",
+          "RoleIds"
+        ]
+      },
+      "TenantMemberPermissionsSet": {
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "Permissions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TenantPermissionAssignment"
+            },
+            "maxItems": 4
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "UserId",
+          "Permissions"
+        ]
+      },
+      "TenantPermissionAssignment": {
+        "type": "object",
+        "properties": {
+          "PermissionKey": {
+            "type": "string",
+            "enum": [
+              "Warehouse:Read",
+              "Warehouse:Create",
+              "Warehouse:Update",
+              "Warehouse:Delete"
+            ]
+          },
+          "Granted": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "PermissionKey",
+          "Granted"
+        ]
+      },
+      "TenantMemberActiveSet": {
+        "type": "object",
+        "properties": {
+          "UserId": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "IsActive": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "UserId",
+          "IsActive"
+        ]
+      },
+      "ServiceFailure": {
+        "type": "object",
+        "properties": {
+          "Error": {
+            "$ref": "#/components/schemas/ServiceError"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Error"
+        ]
+      },
+      "ServiceError": {
+        "type": "object",
+        "properties": {
+          "Code": {
+            "type": "string"
+          },
+          "Message": {
+            "type": "string"
+          },
+          "Arguments": {
+            "type": "string"
+          },
+          "ErrorId": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "required": [
+          "Code",
+          "Message"
+        ]
+      }
+    }
+  }
+}

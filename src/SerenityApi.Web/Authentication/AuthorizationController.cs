@@ -67,9 +67,9 @@ public sealed class AuthorizationController(
         var selector = request.GetParameter(TenantProof.TenantIdClaim);
         var consentProof = request.GetParameter(TenantProof.ConsentField);
         var requestedScopes = request.GetScopes();
-        if (request.ClientId == TenantProof.ClientId || requestedScopes.Contains(TenantProof.Scope))
+        if (TenantProof.IsClient(request.ClientId) || requestedScopes.Contains(TenantProof.Scope))
         {
-            if (!tenantProof.Enabled || request.ClientId != TenantProof.ClientId || !TenantProof.IsTenantScope(requestedScopes) ||
+            if (!tenantProof.Enabled || !TenantProof.IsClient(request.ClientId) || !TenantProof.IsTenantScope(requestedScopes) ||
                 (StringValues?)selector is not { Count: 1 } selected || !TenantProof.TryParseId(selected[0], out var id) ||
                 !AccountRevision.TryReadSubject(subject, out var userId))
                 return ProtocolError(Errors.InvalidRequest);
@@ -150,8 +150,8 @@ public sealed class AuthorizationController(
         var code = await HttpContext.AuthenticateAsync(ServerScheme);
         if (!code.Succeeded || code.Principal is null ||
             !TenantProof.TryReadTenant(code.Principal, out var tenantId) ||
-            (tenantId is not null ? !tenantProof.Enabled || request.ClientId != TenantProof.ClientId :
-                request.ClientId == TenantProof.ClientId) ||
+            (tenantId is not null ? !tenantProof.Enabled || !TenantProof.IsClient(request.ClientId) :
+                TenantProof.IsClient(request.ClientId)) ||
             await signInGate.ResolveAsync(code.Principal, cancellationToken) is null)
         {
             return ProtocolError(Errors.InvalidGrant);

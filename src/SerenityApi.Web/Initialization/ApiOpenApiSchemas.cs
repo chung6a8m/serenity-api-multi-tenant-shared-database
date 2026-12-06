@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 
 namespace SerenityApi.Initialization;
 
-internal static class ApiOpenApiSchemas
+internal static partial class ApiOpenApiSchemas
 {
     public static JsonObject Create()
     {

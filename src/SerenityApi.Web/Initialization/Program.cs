@@ -26,7 +26,8 @@ public partial class Program
         var bootstrap = args is ["--bootstrap-admin", ..];
         var migrateTenantWarehouse = args is ["--migrate-tenant-warehouse", ..];
         var migrate = migrateTenantWarehouse || args is [migrateCommand, ..];
-        var export = args is [exportCommand, ..];
+        var exportTenant = args is ["--export-openapi-v2", ..];
+        var export = exportTenant || args is [exportCommand, ..];
         if (export && args.Length < 2)
             throw new ArgumentException("--export-openapi requires an output file.");
         var builder = WebApplication.CreateBuilder(migrate || bootstrap ? args[1..] : reconcile || export ? args[(adoptLegacy ? 3 : 2)..] : args);
@@ -56,7 +57,7 @@ public partial class Program
         if ((reconcile || bootstrap) && !managedEnabled)
             throw new InvalidOperationException("This operator command requires the managed host profile.");
         var authenticationEnabled = proofEnabled || managedEnabled;
-        if (export && !proofEnabled)
+        if (exportTenant && !tenantProofEnabled || export && !proofEnabled)
             throw new InvalidOperationException("OpenAPI export requires the Development authentication proof profile.");
         if (authenticationEnabled)
         {
@@ -216,17 +217,22 @@ public partial class Program
                 .RequireAuthorization(TenantProof.Policy)
                 .RequireCors(ProofAuthentication.SessionCorsPolicy)
                 .ExcludeFromDescription();
+            app.MapGet("/openapi/api-v2.json", () =>
+                Results.Text(ApiOpenApiDocument.BuildTenantJson(app, warehouseCutoverEnabled), "application/json"));
         }
         if (proofEnabled)
         {
             app.MapGet("/openapi/warehouse-proof.json", () => Results.Stream(
                 typeof(Program).Assembly.GetManifestResourceStream("WarehouseProof.OpenApi")!, "application/json"));
-            app.MapGet("/openapi/api-v1.json", async () =>
-                Results.Text(await ApiOpenApiDocument.BuildJsonAsync(app), "application/json"));
+            if (!warehouseCutoverEnabled)
+                app.MapGet("/openapi/api-v1.json", async () =>
+                    Results.Text(await ApiOpenApiDocument.BuildJsonAsync(app), "application/json"));
         }
         if (export)
         {
-            await File.WriteAllTextAsync(args[1], await ApiOpenApiDocument.BuildJsonAsync(app));
+            await File.WriteAllTextAsync(args[1], exportTenant
+                ? ApiOpenApiDocument.BuildTenantJson(app, warehouseCutoverEnabled)
+                : await ApiOpenApiDocument.BuildJsonAsync(app));
             return;
         }
         await app.RunAsync();
