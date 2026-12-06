@@ -40,6 +40,8 @@ jobs:
           test "$actual" = "$SOURCE_SHA"
           git switch -c "$IMPORT_BRANCH"
           git -C "$SOURCE_DIR" archive --format=tar "$SOURCE_SHA" | tar -xf - -C "$GITHUB_WORKSPACE"
+          # GitHub Actions token cannot push newly added workflow files; add upstream CI via GitHub connector after import.
+          rm -f "$GITHUB_WORKSPACE/.github/workflows/bootstrap.yml"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
