@@ -58,7 +58,11 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
                 SELECT TOP (0) Id, SecurityRevision, ClientGeneration, TenantId, TenantAuthorityVersion, RevokedAt, CleanupCompletedAt FROM auth.TokenFamilies;
                 IF @tenantProof = 1
                 BEGIN
-                    SELECT TOP (0) TenantId, Name, IsActive, SecurityRevision FROM dbo.Tenants;
+                    SELECT TOP (0) TenantId, Name, IsActive, SecurityRevision, PermissionRevision FROM dbo.Tenants;
+                    SELECT TOP (0) TenantId, RoleId FROM dbo.TenantRoles;
+                    SELECT TOP (0) TenantId, RoleId, PermissionKey FROM dbo.TenantRolePermissions;
+                    SELECT TOP (0) TenantId, UserId, RoleId FROM dbo.TenantUserRoles;
+                    SELECT TOP (0) TenantId, UserId, PermissionKey, Granted FROM dbo.TenantUserPermissions;
                     SELECT TOP (0) TenantId, UserId, IsActive, SecurityRevision, MembershipStamp FROM dbo.TenantMemberships;
                     IF (SELECT COUNT(*) FROM sys.triggers WHERE is_disabled = 0 AND object_id IN (
                         OBJECT_ID(N'dbo.TR_Tenants_AuthorityRevision', N'TR'),

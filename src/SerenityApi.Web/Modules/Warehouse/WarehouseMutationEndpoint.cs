@@ -12,7 +12,7 @@ public abstract class WarehouseMutationEndpoint : ServiceEndpoint
         WarehouseSaveHandler handler, TimeProvider clock, CancellationToken cancellationToken, TenantContext? tenant)
     {
         var entity = (request.Entity ?? throw WarehouseRequestFields.InvalidRequest()).ToRow(creating: true);
-        await EnsureWarehouseMutationAsync(uow, clock, tenant, cancellationToken);
+        await EnsureWarehouseMutationAsync(uow, clock, tenant, WarehousePermissionKeys.Create, cancellationToken);
         return ConfirmWrite(uow, await handler.CreateAsync(uow,
             new SaveRequest<WarehouseRow> { Entity = entity }, cancellationToken));
     }
@@ -23,7 +23,7 @@ public abstract class WarehouseMutationEndpoint : ServiceEndpoint
         var id = ParseWriteId(request.EntityId);
         var entity = (request.Entity ?? throw WarehouseRequestFields.InvalidRequest()).ToRow(creating: false);
         entity.Version = ParseWriteId(request.Version);
-        await EnsureWarehouseMutationAsync(uow, clock, tenant, cancellationToken);
+        await EnsureWarehouseMutationAsync(uow, clock, tenant, WarehousePermissionKeys.Update, cancellationToken);
         return ConfirmWrite(uow, await handler.UpdateAsync(uow,
             new SaveRequest<WarehouseRow> { EntityId = id, Entity = entity }, cancellationToken));
     }
@@ -36,17 +36,22 @@ public abstract class WarehouseMutationEndpoint : ServiceEndpoint
             EntityId = ParseWriteId(request.EntityId),
             Version = ParseWriteId(request.Version)
         };
-        await EnsureWarehouseMutationAsync(uow, clock, tenant, cancellationToken);
+        await EnsureWarehouseMutationAsync(uow, clock, tenant, WarehousePermissionKeys.Delete, cancellationToken);
         await handler.DeleteAsync(uow, delete, cancellationToken);
         return ConfirmWrite(uow, new ServiceResponse());
     }
 
     private async Task EnsureWarehouseMutationAsync(IUnitOfWork unitOfWork, TimeProvider clock, TenantContext? tenant,
-        CancellationToken cancellationToken)
+        string permission, CancellationToken cancellationToken)
     {
         unitOfWork.Connection.SetCommandTimeout(WarehouseEndpoint.QueryTimeoutSeconds);
         await ApiTransactionGuard.EnsureAsync(unitOfWork, User, clock, cancellationToken, tenant);
-        if (tenant is not null && !await TenantWarehouseCutover.IsReadyAsync(unitOfWork.Connection, cancellationToken))
+        if (tenant is null)
+            return;
+
+        await TenantPermissions.RequireAsync(unitOfWork.Connection, tenant, WarehousePermissionKeys.Read, cancellationToken);
+        await TenantPermissions.RequireAsync(unitOfWork.Connection, tenant, permission, cancellationToken);
+        if (!await TenantWarehouseCutover.IsReadyAsync(unitOfWork.Connection, cancellationToken))
             throw new SecurityAuthorityUnavailableException(new InvalidOperationException("Warehouse tenant schema is not ready."));
     }
 

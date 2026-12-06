@@ -16,6 +16,11 @@ public sealed partial class TenantAuthorityTests
         await using var fresh = new TenantProofFixture();
         await fresh.InitializeAsync();
         var (a, b, _, _, both) = await Seed(fresh);
+        await using (var grants = new SqlConnection(fresh.ConnectionString))
+        {
+            await grants.OpenAsync(Cancellation);
+            await SeedWarehousePermissions(grants, a, b, both.Id);
+        }
         await using var host = fresh.Host.WithWebHostBuilder(builder =>
             builder.UseSetting("Warehouse:EnableTenantCutover", "true"));
         using var api = host.CreateClient(new WebApplicationFactoryClientOptions
