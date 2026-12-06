@@ -34,6 +34,8 @@ Mô hình tổ chức ưu tiên: `System → Organization → Tenant`. Đây là
 - Với bảng cha–con, FK phải đồng thời kiểm soát `TenantId` và key cha; chỉ kiểm tra FK theo ID toàn cục là chưa đủ.
 - Các bảng role/grant phải có quy tắc schema rõ ràng giữa *platform-only* và *tenant-bound*, including unique indexes, FK và chống role/grant cross-tenant. Không áp dụng nullable `TenantId` bừa bãi vào từng bảng mà không chứng minh được tính nhất quán tham chiếu.
 
+MTSD-04A dùng bảng `TenantRoles`, `TenantRolePermissions`, `TenantUserRoles` và `TenantUserPermissions` riêng, với FK composite đến role và membership. Các bảng global hiện có tiếp tục phục vụ v1. Tenant admin cần grant trực tiếp `Tenant:Admin` do operator cấp ngoài tenant API. Tenant API chỉ phân quyền bốn key Warehouse và có thể đặt active state cho membership đã tồn tại trong tenant. Việc tạo membership mới và cấp quyền operator dùng quy trình quản trị catalog. Direct deny thắng role grant. Mỗi mutation hợp lệ ghi audit và tăng `Tenants.PermissionRevision` trong cùng transaction. Xem [hợp đồng tenant](tenant-auth-proof.md).
+
 ## 3. Tenant context và token binding
 
 1. Người dùng xác thực bằng OpenIddict Authorization Code + PKCE tại host hiện tại.
