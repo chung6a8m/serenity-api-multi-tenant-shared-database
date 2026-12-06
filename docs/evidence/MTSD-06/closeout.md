@@ -28,12 +28,16 @@ node scripts/tenant-client-proof.mjs --cutover
 
 **LOCAL_VERIFIED** trên SQL Server 2017 thật. Build locked và publish Release thành công. Integration đạt **337/337**, gồm bốn ca restore explicit, 0 fail, 0 skip. .NET SDK đạt 35/35, TypeScript SDK 32/32, web 4/4 và tooling 6/6. Hai luồng Chrome và .NET native trên bản Release đã cutover đạt. [Bản ghi SQL, HTTP và client](receipts/local-sql2017.json) · [Manifest](receipts/manifest.json).
 
-- MT-HTTP-01 và MT-OPS-03 kiểm kê method/path trên default, proof v1, managed, tenant proof và tenant cutover. Các bề mặt đã đóng trả 404 theo GET/POST. Tenant routes trả 401 khi không có bearer. CORS tenant cho phép `X-Tenant-Id` từ origin proof. Host legacy trỏ vào schema cutover trả readiness 503.
+- MT-HTTP-01 và MT-OPS-03 kiểm kê method/path trên default, proof v1, managed, tenant proof và tenant cutover. Các bề mặt đã đóng trả 404 theo GET/POST. Tenant routes trả 401 khi không có bearer. Preflight `/api/v2/me` cho phép `X-Tenant-Id` từ origin proof. Host legacy trỏ vào schema cutover trả readiness 503.
 - MT-DB-04 và MT-OPS-01 ghi nhận backup/restore SQL thật, `DBCC CHECKDB`, checksum trước/sau và invalidation offline. Trước khi chạy gate, TestServer cách ly tái hiện token snapshot đã bị thu hồi trên nguồn. Sau gate, access token A/B trả 401, refresh trả `invalid_grant` và authorization mới thành công.
 - MT-OPS-01 kiểm tải với 8.000 Warehouse rows. Hai lượt 24 Lookup song song qua một lần restart. Query plan SQL riêng dùng `Index Seek` trên `IX_Warehouses_Tenant_Name`. Baseline cho phép so logical reads là cùng truy vấn đại diện ép clustered index. Oracle này độc lập với kiểm tra HTTP, không suy ra SLA hoặc plan do Serenity phát sinh.
 - MT-ADMIN-01 và MT-ADMIN-03 có đối chứng 8 mutation đồng thời cùng tenant. SQL giữ đủ 8 role, 8 revision và 8 audit rows. Readiness tenant kiểm quyền DML phục vụ Administration.
 - MT-SDK-01 đối chiếu OpenAPI v1/v2 theo byte, generated files và payload `/me`. Bản Release chạy lệnh cutover `1500` và `1700` trên SQL synthetic trước khi Chrome và .NET loopback đăng nhập lần lượt A/B. Warehouse Lookup trả số hàng 1 và 2, Chrome xóa draft khi chuyển.
 
+## CI sau merge PR #12
+
+`CI_VERIFIED` tại commit merge `8dd7f013024399a8efa7045fe292159bb64bed4d`. GitHub Actions đạt 333 PASS, 0 FAIL và 4 `EXPLICIT_NOT_RUN_IN_CI` trong 337 integration tests. Phạm vi và số liệu của lượt chạy này được ghi riêng. [Hồ sơ CI sau merge](post-merge-verification.md).
+
 ## Quyết định activation
 
-Development proof và cutover phục vụ database synthetic tại máy. Default và managed giữ v2 đóng. CI final HEAD có trạng thái `NOT_VERIFIED` theo phạm vi chấp nhận local. Hồ sơ synthetic không xác nhận tải production, mapping legacy của database thật hoặc rollout ngoài fixture. Serenity packages giữ nguyên pin và phần triển khai nằm trong mã ứng dụng.
+Development proof và cutover phục vụ database synthetic tại máy. Default và managed giữ v2 đóng. Hồ sơ synthetic không xác nhận tải production, mapping legacy của database thật hoặc rollout ngoài fixture. Serenity packages giữ nguyên pin và phần triển khai nằm trong mã ứng dụng.

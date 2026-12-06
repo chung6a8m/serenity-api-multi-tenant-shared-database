@@ -1,6 +1,6 @@
-﻿# MTSD-06 — Kiểm chứng phát hành tại máy
+﻿# MTSD-06 — Kiểm chứng phát hành
 
-Hai tenant A/B được kiểm chứng trên SQL Server synthetic trong Development proof. Phạm vi chấp nhận của chủ dự án là `LOCAL_VERIFIED` trên laptop. Kết quả CI giữ `NOT_VERIFIED` cho source này. Activation cho traffic ngoài fixture giữ đóng. [Roadmap](roadmap.md) · [Acceptance](acceptance.md) · [Runbook backfill và cutover](upgrade-rehearsal.md).
+Hai tenant A/B được kiểm chứng trên SQL Server synthetic trong Development proof. Lượt chạy trên laptop đạt `LOCAL_VERIFIED` với 337/337 integration, gồm bốn ca restore explicit. Commit merge PR #12 đạt `CI_VERIFIED` với 333 PASS, 0 FAIL và 4 `EXPLICIT_NOT_RUN_IN_CI` trên 337 ca integration. Activation cho traffic ngoài fixture chưa được phê duyệt. [Hồ sơ local](../evidence/MTSD-06/closeout.md) · [Hồ sơ CI sau merge](../evidence/MTSD-06/post-merge-verification.md). [Roadmap](roadmap.md) · [Acceptance](acceptance.md) · [Runbook backfill và cutover](upgrade-rehearsal.md).
 
 ## Profiles và inventory
 
