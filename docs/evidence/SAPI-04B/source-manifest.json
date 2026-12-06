@@ -1,0 +1,87 @@
+{
+  "manifestVersion": 1,
+  "baseline": {
+    "source": "56dd089313f0ae54e5f3b3bfa26fd6ab4b0820b3",
+    "tree": "ac1ba91038653319ebaa4de395deab4d52be92d8",
+    "objectFormat": "sha1",
+    "trackedPaths": 253,
+    "inputs": {
+      ".config/dotnet-tools.json": "63938712050114d0c4fc0a02045ce1e5d1d8dc30",
+      ".github/workflows/bootstrap.yml": "eb822a411cffc867ea4ca7ec6ae3f1e5c91b0d2a",
+      "Directory.Packages.props": "647e7a2643046a1aa2df09582d1fcc15030d4394",
+      "NuGet.config": "765346e5343d46ac83654843869dc06b65b2bdc4",
+      "SerenityApi.slnx": "3a4a7bf9d43aee432ab23219245d9a705414657b",
+      "global.json": "742b820e1200eb0382772525e5b5b932980d9897",
+      "clients/dotnet-probe/packages.lock.json": "d4f76577abf93d6dc325666094ac1acde731af95",
+      "clients/dotnet-sdk/packages.lock.json": "aa0136914599cd4fad7abac38ea0b821cd89be6b",
+      "clients/typescript-sdk/package-lock.json": "22760db2cd1e93f0413697ae4787f2704437d2c4",
+      "clients/web-probe/package-lock.json": "bb69403ea9ff677523097c95d700a9e8ff961c0e",
+      "docs/contracts/api-v1.openapi.json": "b70be29529e0d87ec9ac65c675c0164e763fe69a",
+      "docs/contracts/api-v1.transitions.json": "be317f493fc7fab4420fd5eaef8188d64a99ac84",
+      "src/SerenityApi.Web/packages.lock.json": "d8711754af748115b750d5208f6dff4d966a0120",
+      "src/SerenityApi.Web/Upstream/README.md": "41266346776df915bb1164867b88fd243fe43052",
+      "src/SerenityApi.Web/Upstream/Serene-LICENSE.md": "c01b21cb1da53c5e387c3a9081252455816e6194",
+      "src/SerenityApi.Web/Upstream/Serenity-NOTICE.md": "ef7aad85b1f69b1ba0db3c1ee9693db90a75cd58",
+      "src/SerenityApi.Web/Authentication/Migrations": "f73b34ffcc93ed0ff5d8188e814bfc8fd9286662",
+      "src/SerenityApi.Web/Migrations/DefaultDB": "cf734d4a187c2e0c7b3c86dc562c4ab7b7d224f5",
+      "tests/SerenityApi.IntegrationTests/packages.lock.json": "60b91a36a467e5c5fb558aa18e339f21fda1bd1d",
+      "tests/SerenityApi.SdkTests/packages.lock.json": "3711ef9c73129dc42535880b850cf845ef605784"
+    },
+    "upstream": {
+      "sereneSource": {
+        "version": "10.12.0",
+        "commit": "96f7432b8a8616bc545c010dcc47346d38a6c21b"
+      },
+      "serenityNuGet": {
+        "version": "10.12.0",
+        "commit": "e768fb1a49dd2e1bb1b07b731a35b980f050888b"
+      },
+      "openIddictNuGet": {
+        "version": "7.10.1",
+        "commit": "101aeb482264eed64c1b4b34bf8be11a50ff826b"
+      }
+    }
+  },
+  "candidate": {
+    "source": "4ea0a9e61c675b39f42d282bd39e6fb0cc6608e6",
+    "tree": "11b4f1c7139fd0d8eab70fbbf89b6b45b6a10fb2",
+    "objectFormat": "sha1",
+    "trackedPaths": 255,
+    "inputs": {
+      ".config/dotnet-tools.json": "63938712050114d0c4fc0a02045ce1e5d1d8dc30",
+      ".github/workflows/bootstrap.yml": "eb822a411cffc867ea4ca7ec6ae3f1e5c91b0d2a",
+      "Directory.Packages.props": "ed1172293c67252412a5510ad24aac717d32a677",
+      "NuGet.config": "765346e5343d46ac83654843869dc06b65b2bdc4",
+      "SerenityApi.slnx": "3a4a7bf9d43aee432ab23219245d9a705414657b",
+      "global.json": "742b820e1200eb0382772525e5b5b932980d9897",
+      "clients/dotnet-probe/packages.lock.json": "d4f76577abf93d6dc325666094ac1acde731af95",
+      "clients/dotnet-sdk/packages.lock.json": "aa0136914599cd4fad7abac38ea0b821cd89be6b",
+      "clients/typescript-sdk/package-lock.json": "22760db2cd1e93f0413697ae4787f2704437d2c4",
+      "clients/web-probe/package-lock.json": "bb69403ea9ff677523097c95d700a9e8ff961c0e",
+      "docs/contracts/api-v1.openapi.json": "b70be29529e0d87ec9ac65c675c0164e763fe69a",
+      "docs/contracts/api-v1.transitions.json": "be317f493fc7fab4420fd5eaef8188d64a99ac84",
+      "src/SerenityApi.Web/packages.lock.json": "b61be3f5c6380e156aac9b1045c2fa30d82662d9",
+      "src/SerenityApi.Web/Upstream/README.md": "41266346776df915bb1164867b88fd243fe43052",
+      "src/SerenityApi.Web/Upstream/Serene-LICENSE.md": "c01b21cb1da53c5e387c3a9081252455816e6194",
+      "src/SerenityApi.Web/Upstream/Serenity-NOTICE.md": "ef7aad85b1f69b1ba0db3c1ee9693db90a75cd58",
+      "src/SerenityApi.Web/Authentication/Migrations": "2c4d684526bb05b104aa5a1bab581020c8f20592",
+      "src/SerenityApi.Web/Migrations/DefaultDB": "cf734d4a187c2e0c7b3c86dc562c4ab7b7d224f5",
+      "tests/SerenityApi.IntegrationTests/packages.lock.json": "aaf818a92128b2e4e2d895b3e7e4c18d93206cbb",
+      "tests/SerenityApi.SdkTests/packages.lock.json": "3711ef9c73129dc42535880b850cf845ef605784"
+    },
+    "upstream": {
+      "sereneSource": {
+        "version": "10.12.0",
+        "commit": "96f7432b8a8616bc545c010dcc47346d38a6c21b"
+      },
+      "serenityNuGet": {
+        "version": "10.12.0",
+        "commit": "e768fb1a49dd2e1bb1b07b731a35b980f050888b"
+      },
+      "openIddictNuGet": {
+        "version": "8.0.0-preview.8.3250",
+        "commit": "298c8423d26ad80c34d5fdb56cb9d8d554bee391"
+      }
+    }
+  }
+}

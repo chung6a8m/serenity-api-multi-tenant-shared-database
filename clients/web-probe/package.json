@@ -1,0 +1,19 @@
+{
+  "name": "sapi-web-probe",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "26.13.1" },
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "start": "node server.mjs",
+    "proof": "node prove.mjs"
+  },
+  "dependencies": {
+    "oauth4webapi": "3.8.9"
+  },
+  "devDependencies": {
+    "playwright-core": "1.57.0",
+    "typescript": "6.0.3"
+  }
+}

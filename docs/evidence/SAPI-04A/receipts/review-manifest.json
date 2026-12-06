@@ -1,0 +1,20 @@
+{
+  "source": "de8260a556cfafa01ec8a2e6ea481d55e3a09966",
+  "provenance": "LOCAL_VERIFIED",
+  "transformations": [
+    "Normalize UTF-8 text to LF without BOM",
+    "Replace local workspace path in test runner output"
+  ],
+  "receipts": [
+    {
+      "file": "review-process-run.txt",
+      "sha256": "99bd6792fddbf9386abe0f73e0ced85290330eea10d1acf20dd256b3d3d41e90",
+      "localOriginalSha256": "75aaa6538e8625e3f7d6dddf0004b0adf6306ae3449934b3c037ae7c3f6ed0b6"
+    },
+    {
+      "file": "review-restore-run.txt",
+      "sha256": "df2e5249f8a00b6425d6e96d1b7b06ec81e2acf9535021e8aa779f832a32b324",
+      "localOriginalSha256": "d86f6434a95c5a9d5eeb4718d68751f7932a476473c841d6618ed37ed951fa29"
+    }
+  ]
+}

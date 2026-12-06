@@ -1,0 +1,84 @@
+[
+  {
+    "Name": "Omitted",
+    "Request": { "Entity": {} },
+    "Response": { "Entity": {} }
+  },
+  {
+    "Name": "ExplicitNullAndDefaultValues",
+    "Request": { "Entity": { "Note": null, "Enabled": false, "Count": 0, "Text": "" } },
+    "Response": { "Entity": { "Enabled": false, "Count": 0, "Text": "" } }
+  },
+  {
+    "Name": "PositiveSafeInt64Boundary",
+    "Request": {
+      "Entity": {
+        "Int32": 2147483647,
+        "Sequence": 9007199254740991,
+        "Amount": 12345678901234567890.123456780,
+        "BusinessDate": "2024-02-29",
+        "CapturedAt": "2026-12-04T00:30:00.123+07:00",
+        "OffsetAt": "2026-12-04T00:30:00.1234567+07:00"
+      }
+    },
+    "Response": {
+      "Entity": {
+        "Int32": 2147483647,
+        "Sequence": 9007199254740991,
+        "Amount": 12345678901234567890.123456780,
+        "BusinessDate": "2024-02-29",
+        "CapturedAt": "2026-12-03T17:30:00.123Z",
+        "OffsetAt": "2026-12-04T00:30:00.1234567+07:00"
+      }
+    }
+  },
+  {
+    "Name": "NegativeSafeInt64Boundary",
+    "Request": { "Entity": { "Sequence": -9007199254740991 } },
+    "Response": { "Entity": { "Sequence": -9007199254740991 } }
+  },
+  {
+    "Name": "PositiveTwoToThe53",
+    "Request": { "Entity": { "Sequence": 9007199254740992 } },
+    "Response": { "Entity": { "Sequence": 9007199254740992 } }
+  },
+  {
+    "Name": "NegativeTwoToThe53",
+    "Request": { "Entity": { "Sequence": -9007199254740992 } },
+    "Response": { "Entity": { "Sequence": -9007199254740992 } }
+  },
+  {
+    "Name": "PositiveBeyondTwoToThe53",
+    "Request": { "Entity": { "Sequence": "9007199254740993" } },
+    "Response": { "Entity": { "Sequence": "9007199254740993" } }
+  },
+  {
+    "Name": "NegativeBeyondTwoToThe53",
+    "Request": { "Entity": { "Sequence": "-9007199254740993" } },
+    "Response": { "Entity": { "Sequence": "-9007199254740993" } }
+  },
+  {
+    "Name": "Int64Max",
+    "Request": { "Entity": { "Sequence": "9223372036854775807" } },
+    "Response": { "Entity": { "Sequence": "9223372036854775807" } }
+  },
+  {
+    "Name": "Int64Min",
+    "Request": {
+      "Entity": {
+        "Int32": -2147483648,
+        "Sequence": "-9223372036854775808",
+        "Amount": -0.0000000000000000000000000001,
+        "OffsetAt": "2026-12-03T23:45:00.0000000-03:30"
+      }
+    },
+    "Response": {
+      "Entity": {
+        "Int32": -2147483648,
+        "Sequence": "-9223372036854775808",
+        "Amount": -0.0000000000000000000000000001,
+        "OffsetAt": "2026-12-03T23:45:00.0000000-03:30"
+      }
+    }
+  }
+]

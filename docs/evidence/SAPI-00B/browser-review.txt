@@ -1,0 +1,5 @@
+Chromium 158.0.8127.89 headed login + consent + callback state: PASS
+POST /connect/token: 200
+POST /api/v1/Warehouse/List with cookie only: 401
+POST /api/v1/Warehouse/List with bearer and browser cookie: 200, exact synthetic fixture row
+SQL auth store: valid access token linked to the synthetic client, grant and user

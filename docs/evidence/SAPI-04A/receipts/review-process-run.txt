@@ -1,0 +1,8 @@
+Loopback HTTPS readiness with local SQL: 10/10 successful, median 6.5 ms, max 876.1 ms.
+Managed browser CORS: token preflight permits only the configured HTTPS callback origin, without credentials.
+Restart: original browser cookie, bearer and refresh survived; absolute deadline unchanged; revoked family stayed blocked.
+Cleanup: SQL rejected protocol revocation after guard commit; replacement worker drained persisted work after recovery.
+Rollover: old credentials accepted during overlap; independent signing and encryption retirement rejected old access tokens.
+Managed dependencies: client-registration drift and cookie-ring loss were rejected; restoration recovered readiness.
+Managed package: no Development proof route; missing signing or cookie keys prevented startup; credential scan passed.
+Process proof: 6 distinct real Kestrel processes on one HTTPS issuer.

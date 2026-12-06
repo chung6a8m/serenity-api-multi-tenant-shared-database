@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Warehouse API probe</title>
+  <style>
+    [hidden] { display: none !important; }
+    body { font: 1rem/1.5 system-ui, sans-serif; margin: 1rem; }
+    main { max-width: 48rem; margin-inline: auto; }
+    fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
+    button, input, select, textarea { font: inherit; }
+    button { margin: .15rem .35rem .15rem 0; }
+    .input { display: grid; margin-block: .5rem; max-width: 30rem; }
+    li, #warehouse-server-state { overflow-wrap: anywhere; }
+  </style>
+  <script type="importmap">{"imports":{"oauth4webapi":"/oauth4webapi.js"}}</script>
+  <script type="module" src="/probe.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Warehouse API probe</h1>
+    <section id="actions" hidden>
+      <button id="warehouse-sign-in" type="button">Sign in to Warehouse</button>
+      <button id="warehouse-switch" type="button">Sign in as another user</button>
+      <p>For the contract checks, sign in with the corresponding synthetic account.</p>
+      <button id="reader" type="button">Check Warehouse reads</button>
+      <button id="denied" type="button">Check access denial</button>
+    </section>
+    <p id="result" role="status">Loading configuration…</p>
+    <button id="profile-retry" type="button" hidden>Retry loading profile</button>
+    <button id="refresh" type="button" hidden>Refresh session and check Warehouse</button>
+    <button id="reauthenticate" type="button" hidden>Sign in again</button>
+    <a id="restart" href="/" hidden>Start again</a>
+    <section id="workspace" aria-label="Warehouse workspace" hidden>
+      <fieldset id="workspace-controls">
+        <p id="warehouse-profile"></p>
+        <section id="warehouse-access" aria-labelledby="warehouse-heading">
+          <h2 id="warehouse-heading">Warehouses</h2>
+          <button id="warehouse-reload" type="button">Reload list</button>
+          <button id="warehouse-new" type="button">New warehouse</button>
+          <label>Page size <select id="warehouse-take">
+            <option>1</option><option selected>20</option><option>50</option><option>200</option>
+          </select></label>
+          <ul id="warehouse-list"></ul>
+          <p id="warehouse-page"></p>
+          <button id="warehouse-previous" type="button" disabled>Previous</button>
+          <button id="warehouse-next" type="button" disabled>Next</button>
+          <p id="warehouse-status" role="status"></p>
+          <form id="warehouse-form" hidden>
+            <h3 id="warehouse-form-title"></h3>
+            <p id="warehouse-server-state"></p>
+            <label class="input">Code <input id="warehouse-code" required maxlength="32" autocomplete="off"></label>
+            <label class="input">Name <input id="warehouse-name" required maxlength="256" autocomplete="off"></label>
+            <label class="input">Note <textarea id="warehouse-note" maxlength="1000" autocomplete="off"></textarea></label>
+            <label><input id="warehouse-clear-note" type="checkbox"> Clear note (set to null)</label>
+            <label><input id="warehouse-active" type="checkbox" checked> Active</label>
+            <div>
+              <button id="warehouse-save" type="submit">Save</button>
+              <button id="warehouse-delete" type="button">Delete</button>
+              <button id="warehouse-reload-detail" type="button">Compare saved data</button>
+              <button id="warehouse-cancel" type="button">Discard draft</button>
+            </div>
+          </form>
+        </section>
+        <section aria-labelledby="sessions-heading">
+          <h2 id="sessions-heading">Sessions</h2>
+          <button id="workspace-refresh" type="button">Refresh access</button>
+          <button id="session-reload" type="button">Reload sessions</button>
+          <ul id="session-list"></ul>
+          <button id="session-logout" type="button">Log out this session</button>
+          <button id="session-revoke-all" type="button">Revoke all sessions</button>
+        </section>
+      </fieldset>
+    </section>
+    <p id="session-status" role="status"></p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,418 @@
+[
+  {
+    "Scenario": "anonymous",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 2,
+    "RequestBody": "{}",
+    "Status": 401,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "NotLoggedIn",
+        "Message": "A valid bearer token is required."
+      }
+    }
+  },
+  {
+    "Scenario": "cookie only",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 2,
+    "RequestBody": "{}",
+    "Status": 401,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "NotLoggedIn",
+        "Message": "A valid bearer token is required."
+      }
+    }
+  },
+  {
+    "Scenario": "cookie and invalid bearer",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 2,
+    "RequestBody": "{}",
+    "Status": 401,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "NotLoggedIn",
+        "Message": "A valid bearer token is required."
+      }
+    }
+  },
+  {
+    "Scenario": "cookie and valid bearer",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 2,
+    "RequestBody": "{}",
+    "Status": 200,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Roots": [
+        {
+          "Key": "Administration:",
+          "Title": "Administration",
+          "IsGroup": true,
+          "CanGrant": false,
+          "Implies": [],
+          "Children": [
+            {
+              "Key": "Administration:Credentials",
+              "Title": "Manage credentials for other users",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Administration:Security",
+              "Title": "User, Role Management and Permissions",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Administration:Translation",
+              "Title": "Languages and Translations",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            }
+          ]
+        },
+        {
+          "Key": "Warehouse:",
+          "Title": "Warehouse",
+          "IsGroup": true,
+          "CanGrant": false,
+          "Implies": [],
+          "Children": [
+            {
+              "Key": "Warehouse:Create",
+              "Title": "Create",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Warehouse:Delete",
+              "Title": "Delete",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Warehouse:Read",
+              "Title": "Read warehouses",
+              "IsGroup": false,
+              "CanGrant": true,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Warehouse:Update",
+              "Title": "Update",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "Scenario": "invalid JSON body",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 0,
+    "RequestBody": "",
+    "Status": 400,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "InvalidRequest",
+        "Message": "The request body is not valid for this operation."
+      }
+    }
+  },
+  {
+    "Scenario": "invalid JSON body",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 4,
+    "RequestBody": "null",
+    "Status": 400,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "InvalidRequest",
+        "Message": "The request body is not valid for this operation."
+      }
+    }
+  },
+  {
+    "Scenario": "invalid JSON body",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 1,
+    "RequestBody": "{",
+    "Status": 400,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "InvalidRequest",
+        "Message": "The request body is not valid for this operation."
+      }
+    }
+  },
+  {
+    "Scenario": "invalid JSON body",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 2,
+    "RequestBody": "[]",
+    "Status": 400,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "InvalidRequest",
+        "Message": "The request body is not valid for this operation."
+      }
+    }
+  },
+  {
+    "Scenario": "invalid JSON body",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 10,
+    "RequestBody": "{\u0022Skip\u0022:0}",
+    "Status": 400,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "InvalidRequest",
+        "Message": "The request body is not valid for this operation."
+      }
+    }
+  },
+  {
+    "Scenario": "invalid JSON body",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 12,
+    "RequestBody": "{\u0022UserId\u0022:1}",
+    "Status": 400,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "InvalidRequest",
+        "Message": "The request body is not valid for this operation."
+      }
+    }
+  },
+  {
+    "Scenario": "media type",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "text/plain",
+    "RequestBytes": 2,
+    "RequestBody": "{}",
+    "Status": 415,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "UnsupportedMediaType",
+        "Message": "The request body has an unsupported media type or encoding."
+      }
+    }
+  },
+  {
+    "Scenario": "over byte limit",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 65537,
+    "RequestBody": null,
+    "Status": 413,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "RequestTooLarge",
+        "Message": "The request body exceeds the allowed size."
+      }
+    }
+  },
+  {
+    "Scenario": "at byte limit",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 65536,
+    "RequestBody": null,
+    "Status": 200,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Roots": [
+        {
+          "Key": "Administration:",
+          "Title": "Administration",
+          "IsGroup": true,
+          "CanGrant": false,
+          "Implies": [],
+          "Children": [
+            {
+              "Key": "Administration:Credentials",
+              "Title": "Manage credentials for other users",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Administration:Security",
+              "Title": "User, Role Management and Permissions",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Administration:Translation",
+              "Title": "Languages and Translations",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            }
+          ]
+        },
+        {
+          "Key": "Warehouse:",
+          "Title": "Warehouse",
+          "IsGroup": true,
+          "CanGrant": false,
+          "Implies": [],
+          "Children": [
+            {
+              "Key": "Warehouse:Create",
+              "Title": "Create",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Warehouse:Delete",
+              "Title": "Delete",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Warehouse:Read",
+              "Title": "Read warehouses",
+              "IsGroup": false,
+              "CanGrant": true,
+              "Implies": [],
+              "Children": []
+            },
+            {
+              "Key": "Warehouse:Update",
+              "Title": "Update",
+              "IsGroup": false,
+              "CanGrant": false,
+              "Implies": [],
+              "Children": []
+            }
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "Scenario": "wrong method",
+    "Method": "GET",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": null,
+    "RequestBytes": 0,
+    "RequestBody": null,
+    "Status": 405,
+    "CacheControl": "no-store",
+    "Allow": [
+      "POST"
+    ],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "MethodNotAllowed",
+        "Message": "The request method is not allowed for this resource."
+      }
+    }
+  },
+  {
+    "Scenario": "disabled account",
+    "Method": "POST",
+    "Path": "/api/v1/Administration/Permission/Tree",
+    "RequestContentType": "application/json",
+    "RequestBytes": 2,
+    "RequestBody": "{}",
+    "Status": 401,
+    "CacheControl": "no-store",
+    "Allow": [],
+    "ContentType": "application/json",
+    "Response": {
+      "Error": {
+        "Code": "NotLoggedIn",
+        "Message": "A valid bearer token is required."
+      }
+    }
+  }
+]

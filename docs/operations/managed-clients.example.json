@@ -1,0 +1,27 @@
+{
+  "Authentication": {
+    "EnableManagedHost": true,
+    "Clients": [
+      {
+        "ClientId": "warehouse-web",
+        "DisplayName": "Warehouse web",
+        "Kind": "Web",
+        "RedirectUris": ["https://warehouse.example.test/callback"],
+        "AllowedScopes": ["warehouse.read", "warehouse.write"],
+        "AllowRefresh": true,
+        "BrowserOrigins": ["https://warehouse.example.test"],
+        "Enabled": true
+      },
+      {
+        "ClientId": "warehouse-native",
+        "DisplayName": "Warehouse desktop",
+        "Kind": "Native",
+        "RedirectUris": ["http://127.0.0.1/callback"],
+        "AllowedScopes": ["warehouse.read"],
+        "AllowRefresh": true,
+        "BrowserOrigins": [],
+        "Enabled": true
+      }
+    ]
+  }
+}
