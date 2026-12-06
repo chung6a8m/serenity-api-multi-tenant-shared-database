@@ -68,7 +68,8 @@ internal sealed record ManagedClientRegistration(string ClientId, string Display
             id.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('-' or '.' or '_' or '~')) ||
             id.Equals(ProofAuthentication.ClientId, StringComparison.OrdinalIgnoreCase) ||
             id.Equals(ProofAuthentication.WebProbeClientId, StringComparison.OrdinalIgnoreCase) ||
-            id.Equals(ProofAuthentication.DotNetProbeClientId, StringComparison.OrdinalIgnoreCase))
+            id.Equals(ProofAuthentication.DotNetProbeClientId, StringComparison.OrdinalIgnoreCase) ||
+            id.Equals(TenantProof.ClientId, StringComparison.OrdinalIgnoreCase))
             throw InvalidManifest();
         return id;
     }

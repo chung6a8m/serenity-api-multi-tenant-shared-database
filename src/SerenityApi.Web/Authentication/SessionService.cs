@@ -8,7 +8,7 @@ public sealed class SessionService(AuthDbContext database, TimeProvider clock)
     {
         var now = clock.GetUtcNow();
         var active = database.TokenFamilies.Where(family => family.Subject == subject && family.SecurityRevision == revision &&
-                family.RevokedAt == null && family.IdleExpiresAt > now && family.AbsoluteExpiresAt > now)
+                family.TenantId == null && family.RevokedAt == null && family.IdleExpiresAt > now && family.AbsoluteExpiresAt > now)
             .OrderByDescending(family => family.Id == current)
             .ThenByDescending(family => family.LastSeenAt ?? family.CreatedAt).ThenBy(family => family.Id)
             .Select(family => new SessionInfo(family.Id, family.Id == current, family.CreatedAt,
@@ -18,7 +18,7 @@ public sealed class SessionService(AuthDbContext database, TimeProvider clock)
 
     internal async Task<bool> RevokeAsync(string subject, long revision, Guid id, CancellationToken cancellationToken)
     {
-        var target = database.TokenFamilies.Where(family => family.Id == id && family.Subject == subject);
+        var target = database.TokenFamilies.Where(family => family.Id == id && family.Subject == subject && family.TenantId == null);
         var ownership = target.Where(family => family.SecurityRevision == null || family.SecurityRevision <= revision)
             .Select(family => new { family.BrowserLoginId, family.SecurityRevision, family.RevokedAt });
         var owned = await SecurityAuthorityUnavailableException.ReadAsync(() => ownership.SingleOrDefaultAsync(cancellationToken));

@@ -332,6 +332,13 @@ namespace SerenityApi.Authentication.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<string>("TenantAuthorityVersion")
+                        .HasMaxLength(80)
+                        .HasColumnType("nvarchar(80)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.HasKey("Id");
 
                     b.HasIndex("BrowserLoginId", "ClientId");
@@ -343,7 +350,10 @@ namespace SerenityApi.Authentication.Migrations
                     b.HasIndex("CleanupAttempts", "RevokedAt", "Id")
                         .HasFilter("[RevokedAt] IS NOT NULL AND [CleanupCompletedAt] IS NULL");
 
-                    b.ToTable("TokenFamilies", "auth");
+                    b.ToTable("TokenFamilies", "auth", t =>
+                        {
+                            t.HasCheckConstraint("CK_TokenFamilies_TenantBinding", "([TenantId] IS NULL AND [TenantAuthorityVersion] IS NULL) OR ([TenantId] IS NOT NULL AND [TenantAuthorityVersion] IS NOT NULL)");
+                        });
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreAuthorization", b =>

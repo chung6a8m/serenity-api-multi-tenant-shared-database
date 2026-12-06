@@ -21,10 +21,12 @@ public sealed class AuthDbContext(DbContextOptions<AuthDbContext> options) : DbC
         client.Property(item => item.ApplicationId).HasMaxLength(100);
         client.Property(item => item.Fingerprint).HasMaxLength(64).IsFixedLength();
         var family = modelBuilder.Entity<TokenFamily>();
-        family.ToTable("TokenFamilies");
+        family.ToTable("TokenFamilies", table => table.HasCheckConstraint("CK_TokenFamilies_TenantBinding",
+            "([TenantId] IS NULL AND [TenantAuthorityVersion] IS NULL) OR ([TenantId] IS NOT NULL AND [TenantAuthorityVersion] IS NOT NULL)"));
         family.Property(item => item.Subject).HasMaxLength(50);
         family.Property(item => item.ClientId).HasMaxLength(100);
         family.Property(item => item.AuthorizationId).HasMaxLength(100);
+        family.Property(item => item.TenantAuthorityVersion).HasMaxLength(80);
         family.HasIndex(item => new { item.BrowserLoginId, item.ClientId });
         family.HasIndex(item => new { item.ClientId, item.RevokedAt });
         family.HasIndex(item => new { item.Subject, item.SecurityRevision });

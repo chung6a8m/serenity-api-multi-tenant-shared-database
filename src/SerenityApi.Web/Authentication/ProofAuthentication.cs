@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -40,7 +41,8 @@ internal static class ProofAuthentication
     internal static bool IsAdministrationScope(string scope) => scope is AdministrationReadScope or AdministrationWriteScope;
 
     internal static void AddProofAuthentication(this IServiceCollection services, ManagedAuthenticationKeys? managedKeys = null,
-        bool enableProofClient = true, IReadOnlyDictionary<string, ManagedClientRegistration>? managedClients = null)
+        bool enableProofClient = true, IReadOnlyDictionary<string, ManagedClientRegistration>? managedClients = null,
+        bool enableTenantProof = false)
     {
         managedKeys?.RegisterDataProtection(services);
         if (!enableProofClient)
@@ -78,6 +80,10 @@ internal static class ProofAuthentication
         services.AddScoped<IApiPrincipalAdapter, ApiPrincipalAdapter>();
         services.AddScoped<AccountSignInGate>();
         services.AddScoped<AccountSecurityStore>();
+        services.AddSingleton(provider => new TenantProof(provider.GetRequiredService<IDataProtectionProvider>(), enableTenantProof));
+        services.AddScoped<TenantAuthority>();
+        services.AddScoped(provider => provider.GetRequiredService<IHttpContextAccessor>().HttpContext?.Features.Get<ITenantContext>()
+            ?? throw new InvalidOperationException("A validated tenant context is required."));
         services.AddScoped<IAccountTokenRevoker, AccountTokenRevoker>();
         services.AddScoped<AccountTokenCleanup>();
         services.AddScoped<SessionService>();
@@ -186,6 +192,8 @@ internal static class ProofAuthentication
             {
                 options.UseLocalServer();
                 options.AddAudiences(WarehouseAudience);
+                if (enableTenantProof)
+                    options.AddAudiences(TenantProof.Audience);
                 options.EnableTokenEntryValidation();
                 options.EnableAuthorizationEntryValidation();
                 options.Configure(validation => validation.TokenValidationParameters.ClockSkew = TimeSpan.Zero);
@@ -197,7 +205,11 @@ internal static class ProofAuthentication
                     .SetOrder(OpenIddictValidationHandlers.ValidateAccessToken.Descriptor.Order + 1_000));
             });
 
-        services.AddAuthorizationBuilder().AddPolicy("AdministrationRead", policy => policy
+        services.AddAuthorizationBuilder().AddPolicy(TenantProof.Policy, policy => policy
+                .AddAuthenticationSchemes(ApiBearerAuthenticationHandler.SchemeName)
+                .RequireAuthenticatedUser()
+                .RequireAssertion(context => context.User.HasScope(TenantProof.Scope)))
+            .AddPolicy("AdministrationRead", policy => policy
                 .AddAuthenticationSchemes(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme)
                 .RequireAuthenticatedUser()
                 .RequireAssertion(context => context.User.HasScope(AdministrationReadScope)))

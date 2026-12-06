@@ -7,6 +7,7 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -25,6 +26,20 @@ public sealed class ManagedClientLifecycleTests(ManagedClientAuthenticationFixtu
 {
     private const string WritePath = "/api/v1/Warehouse/Create";
     private static CancellationToken Cancellation => TestContext.Current.CancellationToken;
+
+    [Fact]
+    public async Task ManagedHostCannotExposeTenantProof()
+    {
+        Assert.DoesNotContain(fixture.Host.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>(),
+            endpoint => endpoint.RoutePattern.RawText?.TrimStart('/') == "api/v2/tenant-context");
+        using var client = fixture.CreateClient();
+        using var closed = await client.GetAsync("/api/v2/tenant-context", Cancellation);
+        Assert.Equal(HttpStatusCode.NotFound, closed.StatusCode);
+        await using var misconfigured = fixture.Host.WithWebHostBuilder(builder =>
+            builder.UseSetting("Authentication:EnableTenantProof", "true"));
+        var error = Assert.Throws<InvalidOperationException>(() => misconfigured.CreateClient());
+        Assert.Equal("Tenant proof requires the isolated Development proof profile.", error.Message);
+    }
 
     [Theory]
     [InlineData(false)]

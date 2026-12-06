@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Cors;
 using Microsoft.AspNetCore.Http.Extensions;
+using Microsoft.Extensions.Primitives;
 using OpenIddict.Abstractions;
 using OpenIddict.Server.AspNetCore;
 using System.Security.Claims;
@@ -18,6 +19,8 @@ public sealed class AuthorizationController(
     IOpenIddictApplicationManager applications,
     IAntiforgery antiforgery,
     AuthDbContext database,
+    TenantProof tenantProof,
+    TenantAuthority tenantAuthority,
     TimeProvider clock) : Controller
 {
     private const string CookieScheme = CookieAuthenticationDefaults.AuthenticationScheme;
@@ -59,6 +62,28 @@ public sealed class AuthorizationController(
         if (request.HasPromptValue(PromptValues.None))
             return ProtocolError(Errors.ConsentRequired);
 
+        Guid? tenantId = null;
+        TenantAuthority.Membership? membership = null;
+        var selector = request.GetParameter(TenantProof.TenantIdClaim);
+        var consentProof = request.GetParameter(TenantProof.ConsentField);
+        var requestedScopes = request.GetScopes();
+        if (request.ClientId == TenantProof.ClientId || requestedScopes.Contains(TenantProof.Scope))
+        {
+            if (!tenantProof.Enabled || request.ClientId != TenantProof.ClientId || !TenantProof.IsTenantScope(requestedScopes) ||
+                (StringValues?)selector is not { Count: 1 } selected || !TenantProof.TryParseId(selected[0], out var id) ||
+                !AccountRevision.TryReadSubject(subject, out var userId))
+                return ProtocolError(Errors.InvalidRequest);
+
+            tenantId = id;
+            membership = await tenantAuthority.ReadAsync(id, userId, cancellationToken);
+            if (membership is null || (!HttpMethods.IsGet(Request.Method) &&
+                ((StringValues?)consentProof is not { Count: 1 } proof ||
+                    !tenantProof.VerifyConsent(proof[0], request, subject, login.Id, id, membership.Version))))
+                return ProtocolError(Errors.AccessDenied);
+        }
+        else if (selector is not null || consentProof is not null)
+            return ProtocolError(Errors.InvalidRequest);
+
         if (HttpMethods.IsGet(Request.Method))
         {
             var client = await applications.FindByClientIdAsync(request.ClientId!, cancellationToken);
@@ -77,7 +102,11 @@ public sealed class AuthorizationController(
             }
 
             var displayName = await applications.GetDisplayNameAsync(client, cancellationToken) ?? request.ClientId!;
-            return ConsentPage(displayName, currentUser.Identity!.Name!, request, new Uri(redirectUri));
+            var consent = tenantId is { } id && membership is not null
+                ? new TenantConsent(id, membership.Name,
+                    tenantProof.ProtectConsent(request, subject, login.Id, id, membership.Version))
+                : null;
+            return ConsentPage(displayName, currentUser.Identity!.Name!, request, new Uri(redirectUri), consent);
         }
 
         if (!string.Equals(decision, "Allow", StringComparison.Ordinal))
@@ -89,8 +118,15 @@ public sealed class AuthorizationController(
         if (ManagedClientGuard.AuthorizationSnapshot(HttpContext) is { } registration)
             ManagedClientGuard.Bind(identity, registration);
         login.Attach(identity);
-        identity.SetScopes(request.GetScopes());
-        if (request.GetScopes().Any(ProofAuthentication.IsApiScope))
+        identity.SetScopes(requestedScopes);
+        if (tenantId is { } approvedTenant && membership is not null)
+        {
+            identity.SetClaim(TenantProof.TenantIdClaim, approvedTenant.ToString("D"));
+            identity.FindFirst(TenantProof.TenantIdClaim)!.SetDestinations(Destinations.AccessToken);
+            identity.SetClaim(TenantProof.VersionClaim, membership.Version);
+            identity.SetResources(TenantProof.Audience);
+        }
+        else if (requestedScopes.Any(ProofAuthentication.IsApiScope))
             identity.SetResources(ProofAuthentication.WarehouseAudience);
 
         // OpenIddict persists the ad-hoc authorization and carries its ID into the code.
@@ -107,9 +143,15 @@ public sealed class AuthorizationController(
             ?? throw new InvalidOperationException("The token request was not validated by OpenIddict.");
         if (!request.IsAuthorizationCodeGrantType() && !request.IsRefreshTokenGrantType())
             return ProtocolError(Errors.UnsupportedGrantType);
+        if (request.GetParameter(TenantProof.TenantIdClaim) is not null ||
+            request.GetParameter(TenantProof.ConsentField) is not null || Request.Headers.ContainsKey(TenantProof.TenantHeader))
+            return ProtocolError(Errors.InvalidRequest);
 
         var code = await HttpContext.AuthenticateAsync(ServerScheme);
         if (!code.Succeeded || code.Principal is null ||
+            !TenantProof.TryReadTenant(code.Principal, out var tenantId) ||
+            (tenantId is not null ? !tenantProof.Enabled || request.ClientId != TenantProof.ClientId :
+                request.ClientId == TenantProof.ClientId) ||
             await signInGate.ResolveAsync(code.Principal, cancellationToken) is null)
         {
             return ProtocolError(Errors.InvalidGrant);
@@ -121,7 +163,8 @@ public sealed class AuthorizationController(
     private string AuthorizationUrl() =>
         Request.PathBase.Add(Request.Path).ToUriComponent() + Request.QueryString.ToUriComponent();
 
-    private ContentResult ConsentPage(string client, string username, OpenIddictRequest request, Uri redirectUri)
+    private ContentResult ConsentPage(string client, string username, OpenIddictRequest request, Uri redirectUri,
+        TenantConsent? consent)
     {
         var formAction = HtmlEncoder.Default.Encode(Request.PathBase.Add(Request.Path).ToUriComponent());
         var encodedClient = HtmlEncoder.Default.Encode(client);
@@ -132,12 +175,19 @@ public sealed class AuthorizationController(
             : $"requests access to {encodedScopes}.";
         var token = AuthenticationHtml.AntiforgeryInput(antiforgery, HttpContext);
         var protocolFields = AuthorizationFormFields(request);
+        var tenantDescription = consent is null ? "" :
+            $"<p>Tenant <strong>{HtmlEncoder.Default.Encode(consent.Name)}</strong> ({consent.Id:D}).</p>";
+        var tenantFields = consent is null ? "" :
+            AuthenticationHtml.HiddenInput(TenantProof.TenantIdClaim, consent.Id.ToString("D")) + "\n" +
+            AuthenticationHtml.HiddenInput(TenantProof.ConsentField, consent.Proof);
         return AuthenticationHtml.Page(Response, "Authorize access", $"""
             <p>Signed in as <strong>{encodedUsername}</strong>.</p>
             <p><strong>{encodedClient}</strong> {accessRequest}</p>
+            {tenantDescription}
             <form action="{formAction}" method="post">
               {token}
               {protocolFields}
+              {tenantFields}
               <button type="submit" name="Decision" value="Allow">Allow</button>
               <button type="submit" name="Decision" value="Deny">Deny</button>
             </form>
@@ -167,4 +217,6 @@ public sealed class AuthorizationController(
     {
         [OpenIddictServerAspNetCoreConstants.Properties.Error] = error
     }), ServerScheme);
+
+    private sealed record TenantConsent(Guid Id, string Name, string Proof);
 }
