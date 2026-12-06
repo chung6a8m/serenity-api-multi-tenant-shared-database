@@ -11,11 +11,8 @@ namespace SerenityApi.IntegrationTests;
 [Collection("Serenity host")]
 public class EndpointInventoryTests(AuthenticationFixture fixture) : IClassFixture<AuthenticationFixture>
 {
-    [Fact]
-    public void DevelopmentProofExposesOnlyInventoriedRoutesAndMethods()
-    {
-        Assert.Equal(new[]
-        {
+    internal static string[] DevelopmentProofRoutes =>
+        [
             "GET /Account/ChangePassword",
             "POST /Account/ChangePassword",
             "GET /Account/Login",
@@ -62,7 +59,14 @@ public class EndpointInventoryTests(AuthenticationFixture fixture) : IClassFixtu
             "GET /health/ready",
             "GET /openapi/api-v1.json",
             "GET /openapi/warehouse-proof.json"
-        }, Routes(fixture.Host.Services));
+        ];
+
+    [Fact]
+    public void DevelopmentProofExposesOnlyInventoriedRoutesAndMethods()
+    {
+        var observed = Routes(fixture.Host.Services);
+        Assert.Equal(DevelopmentProofRoutes, observed);
+        TenantAuthorityTests.RecordReceipt("legacy-development-routes", "route-inventory", observed);
     }
 
     [Theory]
@@ -138,15 +142,22 @@ public class EndpointInventoryTests(AuthenticationFixture fixture) : IClassFixtu
             BaseAddress = new Uri("https://localhost"),
             AllowAutoRedirect = false
         });
-        Assert.Equal(new[] { "GET /health/live" }, Routes(host.Services));
+        var observed = Routes(host.Services);
+        Assert.Equal(new[] { "GET /health/live" }, observed);
+        TenantAuthorityTests.RecordReceipt("default-routes", "route-inventory", new { environment, enableProof, Routes = observed });
         foreach (var route in new[]
         {
             "/Account/Login", "/connect/authorize", "/.well-known/openid-configuration", "/.well-known/jwks",
-            "/openapi/api-v1.json", "/openapi/warehouse-proof.json", "/api/v1/me", "/api/v1/Warehouse/Lookup"
+            "/openapi/api-v1.json", "/openapi/warehouse-proof.json", "/api/v1/me", "/api/v1/Warehouse/Lookup",
+            "/openapi/api-v2.json", "/api/v2/me", "/api/v2/Warehouse/Lookup", "/api/v2/Administration/Role/Reference",
+            "/Services/Administration/User/List", "/DynamicData/UserData", "/DynJS.axd/Lookup.Warehouse-Warehouse.js",
+            "/File/Upload", "/Administration/User", "/api/v2/Warehouse/Export"
         })
         {
             using var response = await client.GetAsync(route, cancellationToken);
             Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+            using var post = await client.PostAsync(route, null, cancellationToken);
+            Assert.Equal(HttpStatusCode.NotFound, post.StatusCode);
         }
         using var roleLookup = await client.PostAsync(AuthenticationProofTests.AdminRoleLookup, null, cancellationToken);
         Assert.Equal(HttpStatusCode.NotFound, roleLookup.StatusCode);
@@ -154,7 +165,7 @@ public class EndpointInventoryTests(AuthenticationFixture fixture) : IClassFixtu
         Assert.Equal(HttpStatusCode.NotFound, reference.StatusCode);
     }
 
-    private static string[] Routes(IServiceProvider services) =>
+    internal static string[] Routes(IServiceProvider services) =>
         services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>()
             .SelectMany(endpoint =>
             {

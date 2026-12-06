@@ -7,7 +7,6 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
-using Microsoft.AspNetCore.Routing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -30,11 +29,19 @@ public sealed class ManagedClientLifecycleTests(ManagedClientAuthenticationFixtu
     [Fact]
     public async Task ManagedHostCannotExposeTenantProof()
     {
-        Assert.DoesNotContain(fixture.Host.Services.GetRequiredService<EndpointDataSource>().Endpoints.OfType<RouteEndpoint>(),
-            endpoint => endpoint.RoutePattern.RawText?.TrimStart('/') == "api/v2/tenant-context");
+        var inventory = EndpointInventoryTests.Routes(fixture.Host.Services);
+        Assert.Equal(EndpointInventoryTests.DevelopmentProofRoutes.Where(route => !route.Contains(" /openapi/", StringComparison.Ordinal)), inventory);
+        TenantAuthorityTests.RecordReceipt("managed-routes", "route-inventory", inventory);
         using var client = fixture.CreateClient();
-        using var closed = await client.GetAsync("/api/v2/tenant-context", Cancellation);
-        Assert.Equal(HttpStatusCode.NotFound, closed.StatusCode);
+        foreach (var path in new[] { "/api/v2/tenant-context", "/api/v2/me", "/api/v2/Warehouse/Lookup", "/api/v2/Warehouse/Create",
+            "/api/v2/Administration/Role/Reference", "/openapi/api-v2.json", "/Services/Administration/User/List",
+            "/DynamicData/UserData", "/DynJS.axd/Lookup.Warehouse-Warehouse.js", "/File/Upload", "/Administration/User", "/api/v2/Warehouse/Export" })
+        {
+            using var get = await client.GetAsync(path, Cancellation);
+            using var post = await client.PostAsync(path, null, Cancellation);
+            Assert.Equal(HttpStatusCode.NotFound, get.StatusCode);
+            Assert.Equal(HttpStatusCode.NotFound, post.StatusCode);
+        }
         await using var misconfigured = fixture.Host.WithWebHostBuilder(builder =>
             builder.UseSetting("Authentication:EnableTenantProof", "true"));
         var error = Assert.Throws<InvalidOperationException>(() => misconfigured.CreateClient());

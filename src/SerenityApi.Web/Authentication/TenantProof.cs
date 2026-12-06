@@ -7,7 +7,7 @@ using static OpenIddict.Abstractions.OpenIddictConstants;
 
 namespace SerenityApi.Authentication;
 
-public sealed class TenantProof(IDataProtectionProvider protection, bool enabled)
+public sealed class TenantProof(IDataProtectionProvider protection, bool enabled, bool warehouseCutoverEnabled = false)
 {
     internal const string EnabledSetting = "Authentication:EnableTenantProof";
     internal const string ClientId = "mtsd-tenant-proof";
@@ -25,6 +25,7 @@ public sealed class TenantProof(IDataProtectionProvider protection, bool enabled
     internal const string Policy = "TenantContextProof";
 
     internal bool Enabled { get; } = enabled;
+    internal bool WarehouseCutoverEnabled { get; } = warehouseCutoverEnabled;
 
     internal static bool IsEndpoint(HttpContext context) =>
         context.GetEndpoint()?.Metadata.GetMetadata<TenantProofEndpoint>() is not null;

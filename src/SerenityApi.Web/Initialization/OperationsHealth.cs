@@ -18,7 +18,7 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
             statusCode: ready ? StatusCodes.Status200OK : StatusCodes.Status503ServiceUnavailable);
     }
 
-    internal async Task<bool> DatabaseReadyAsync(bool administrationReads, bool administrationWrites, bool tenantProof,
+    internal async Task<bool> DatabaseReadyAsync(bool administrationReads, bool administrationWrites, bool tenantProof, bool warehouseCutover,
         CancellationToken cancellationToken)
     {
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -27,7 +27,7 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
         {
             await using var connection = NewConnection();
             await connection.OpenAsync(deadline.Token);
-            if (configuration.GetValue<bool>(TenantWarehouseCutover.Setting) &&
+            if (warehouseCutover &&
                 !await TenantWarehouseCutover.IsReadyAsync(connection, deadline.Token))
                 return false;
 
@@ -35,6 +35,9 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
             command.CommandTimeout = 5;
             // Resolve the schema and permissions of both migration owners with one bounded round trip.
             command.CommandText = """
+                IF @warehouseCutover = 0 AND COLUMNPROPERTY(OBJECT_ID(N'dbo.Warehouses'), N'TenantId', 'AllowsNull') = 0
+                    THROW 51044, 'Warehouse schema requires the tenant cutover host profile.', 1;
+
                 IF COALESCE(CONVERT(nvarchar(60), DATABASEPROPERTYEX(DB_NAME(), 'Updateability')), '') <> 'READ_WRITE'
                     OR COALESCE(CONVERT(nvarchar(60), DATABASEPROPERTYEX(DB_NAME(), 'UserAccess')), '') <> 'MULTI_USER'
                     OR NOT EXISTS (
@@ -63,6 +66,20 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
                     SELECT TOP (0) TenantId, RoleId, PermissionKey FROM dbo.TenantRolePermissions;
                     SELECT TOP (0) TenantId, UserId, RoleId FROM dbo.TenantUserRoles;
                     SELECT TOP (0) TenantId, UserId, PermissionKey, Granted FROM dbo.TenantUserPermissions;
+                    SELECT TOP (0) TenantId, ActorUserId, TargetUserId, TargetRoleId, Operation FROM dbo.TenantAdministrationAudit;
+                    IF EXISTS (
+                        SELECT 1 FROM (VALUES
+                            (N'dbo.Tenants', N'UPDATE'),
+                            (N'dbo.TenantMemberships', N'UPDATE'),
+                            (N'dbo.TenantRoles', N'INSERT'),
+                            (N'dbo.TenantRolePermissions', N'INSERT'), (N'dbo.TenantRolePermissions', N'DELETE'),
+                            (N'dbo.TenantUserRoles', N'INSERT'), (N'dbo.TenantUserRoles', N'DELETE'),
+                            (N'dbo.TenantUserPermissions', N'INSERT'), (N'dbo.TenantUserPermissions', N'DELETE'),
+                            (N'dbo.TenantAdministrationAudit', N'INSERT')
+                        ) required(ObjectName, PermissionName)
+                        WHERE COALESCE(HAS_PERMS_BY_NAME(required.ObjectName, 'OBJECT', required.PermissionName), 0) <> 1
+                    )
+                        THROW 51045, 'Tenant administration write permissions are unavailable.', 1;
                     SELECT TOP (0) TenantId, UserId, IsActive, SecurityRevision, MembershipStamp FROM dbo.TenantMemberships;
                     IF (SELECT COUNT(*) FROM sys.triggers WHERE is_disabled = 0 AND object_id IN (
                         OBJECT_ID(N'dbo.TR_Tenants_AuthorityRevision', N'TR'),
@@ -122,6 +139,7 @@ internal sealed class OperationsHealth(IConfiguration configuration, ILogger<Ope
             command.Parameters.Add("@administrationReads", SqlDbType.Bit).Value = administrationReads;
             command.Parameters.Add("@administrationWrites", SqlDbType.Bit).Value = administrationWrites;
             command.Parameters.Add("@tenantProof", SqlDbType.Bit).Value = tenantProof;
+            command.Parameters.Add("@warehouseCutover", SqlDbType.Bit).Value = warehouseCutover;
             await command.ExecuteNonQueryAsync(deadline.Token);
             if (Interlocked.Exchange(ref databaseUnavailable, 0) != 0)
                 logger.LogInformation("Security database readiness recovered.");

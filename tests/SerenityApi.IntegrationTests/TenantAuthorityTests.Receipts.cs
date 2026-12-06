@@ -8,7 +8,7 @@ namespace SerenityApi.IntegrationTests;
 
 public sealed partial class TenantAuthorityTests
 {
-    private static void RecordReceipt(string scenario, string kind, object observed) =>
+    internal static void RecordReceipt(string scenario, string kind, object observed) =>
         TestContext.Current.TestOutputHelper!.WriteLine("MTSD-02A-RECEIPT " + JsonSerializer.Serialize(new
         {
             Scenario = scenario, Kind = kind, Observed = observed

@@ -228,7 +228,7 @@ public sealed class WarehouseTenantPreparationTests
             await Execute(master, $"ALTER DATABASE [{fixture.DatabaseName}] SET RESTRICTED_USER WITH ROLLBACK IMMEDIATE;");
             try
             {
-                BootstrapMigrations.Apply(fixture.Host.Services, 20261206150000L);
+                BootstrapMigrations.ApplyTenantWarehouseCutover(fixture.Host.Services);
             }
             finally
             {
@@ -238,13 +238,18 @@ public sealed class WarehouseTenantPreparationTests
             await original.OpenAsync(Cancellation);
             Assert.Equal(0, await Scalar(original,
                 "SELECT COLUMNPROPERTY(OBJECT_ID(N'dbo.Warehouses'), N'TenantId', 'AllowsNull');"));
-        }, restoredVersion: 20261206160000L, restoredTenantColumn: true);
+        }, restoredVersion: null, restoredTenantColumn: true);
     }
 
-    private static async Task RehearseRestoreAsync(ApiFixture fixture, SqlConnection source,
-        Func<SqlConnection, SqlConnection, Task> upgrade, long restoredVersion, bool restoredTenantColumn)
+    internal static async Task RehearseRestoreAsync(ApiFixture fixture, SqlConnection source,
+        Func<SqlConnection, SqlConnection, Task> upgrade, long? restoredVersion, bool restoredTenantColumn,
+        Func<SqlConnection, Task>? verifyRestored = null)
     {
         var expected = await WarehouseSnapshot(source);
+        const string versionQuery = "SELECT MAX(Version) FROM dbo.VersionInfo;";
+        var sourceVersion = Assert.IsType<long>(await Scalar(source, versionQuery));
+        if (restoredVersion is { } version)
+            Assert.Equal(version, sourceVersion);
         const string tenantQuery = "SELECT COLUMNPROPERTY(OBJECT_ID(N'dbo.Warehouses'), N'TenantId', 'AllowsNull');";
         var expectedTenant = restoredTenantColumn
             ? await Scalar(source, "SELECT TenantId FROM dbo.Warehouses;")
@@ -291,11 +296,13 @@ public sealed class WarehouseTenantPreparationTests
             await Execute(master, $"DBCC CHECKDB (N'{target}') WITH NO_INFOMSGS, ALL_ERRORMSGS;");
             await using var restored = new SqlConnection(connections.ConnectionString);
             await restored.OpenAsync(Cancellation);
-            Assert.Equal(restoredVersion, await Scalar(restored, "SELECT MAX(Version) FROM dbo.VersionInfo;"));
+            Assert.Equal(sourceVersion, await Scalar(restored, versionQuery));
             Assert.Equal(restoredTenantColumn ? (object)1 : DBNull.Value, await Scalar(restored, tenantQuery));
             if (restoredTenantColumn)
                 Assert.Equal(expectedTenant, await Scalar(restored, "SELECT TenantId FROM dbo.Warehouses;"));
             Assert.Equal(expected, await WarehouseSnapshot(restored));
+            if (verifyRestored is not null)
+                await verifyRestored(restored);
             TestContext.Current.TestOutputHelper?.WriteLine(
                 $"Backup/restore with CHECKSUM and DBCC CHECKDB: pre-upgrade and restored count={expected.Count}, SHA-256={expected.Hash}.");
         }
