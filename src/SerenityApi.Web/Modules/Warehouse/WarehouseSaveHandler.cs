@@ -1,13 +1,17 @@
 ﻿using Serenity.Services.SqlErrors;
+using SerenityApi.Authentication;
 
 namespace SerenityApi.Warehouse;
 
-public sealed class WarehouseSaveHandler(IRequestContext context, TimeProvider clock, ISqlErrorExtractor sqlErrors)
+public sealed class WarehouseSaveHandler(IRequestContext context, TimeProvider clock, ISqlErrorExtractor sqlErrors,
+    IHttpContextAccessor httpContext)
     : SaveRequestHandlerAsync<WarehouseRow, SaveRequest<WarehouseRow>, WarehouseSaveResponse>(context)
 {
+    private ITenantContext? Tenant => httpContext.HttpContext?.Features.Get<ITenantContext>();
+
     protected override async Task LoadOldEntityAsync(CancellationToken cancellationToken = default)
     {
-        await WarehouseWriteScope.LockAsync(Connection!, Row, Request.EntityId!, User, Localizer, cancellationToken);
+        await WarehouseWriteScope.LockAsync(Connection!, Row, Request.EntityId!, User, Localizer, cancellationToken, Tenant);
         await base.LoadOldEntityAsync(cancellationToken);
     }
 
@@ -19,6 +23,8 @@ public sealed class WarehouseSaveHandler(IRequestContext context, TimeProvider c
         if (IsCreate)
         {
             Row.WarehouseId = Guid.NewGuid();
+            if (Tenant is { } tenant)
+                Row.TenantId = tenant.TenantId;
             Row.ReadOwnerUserId = userId;
             Row.CreatedAtUtc = now;
             Row.CreatedByUserId = userId;
@@ -36,7 +42,7 @@ public sealed class WarehouseSaveHandler(IRequestContext context, TimeProvider c
             await base.ExecuteSaveAsync(cancellationToken);
         }
         catch (ValidationError ex) when (ex.ErrorCode == "UniqueViolation" && ex.InnerException is { } cause &&
-            sqlErrors.Extract(cause)?.ConstraintName == "UQ_Warehouses_Code")
+            sqlErrors.Extract(cause)?.ConstraintName is "UQ_Warehouses_Code" or "UQ_Warehouses_TenantId_Code")
         {
             throw new ValidationError("DuplicateWarehouseCode", nameof(WarehouseRow.Code),
                 "A warehouse with this code already exists.");

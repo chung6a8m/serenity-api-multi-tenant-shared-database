@@ -14,7 +14,8 @@ internal static class BootstrapServices
         var mvc = services.AddControllersWithViews(options =>
         {
             options.Filters.Add<AutoValidateAntiforgeryTokenAttribute>();
-            options.Conventions.Add(new ServiceEndpointActionConvention(configuration.GetValue<bool>(TenantProof.EnabledSetting)));
+            options.Conventions.Add(new ServiceEndpointActionConvention(configuration.GetValue<bool>(TenantProof.EnabledSetting),
+                configuration.GetValue<bool>(TenantWarehouseCutover.Setting)));
         });
         // Only this application's controllers are eligible for routing.
         mvc.ConfigureApplicationPartManager(manager =>

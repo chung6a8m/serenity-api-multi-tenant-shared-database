@@ -22,7 +22,10 @@ public static class BootstrapMigrations
                 .ScanIn(typeof(DefaultDB_20141103_1400_Initial).Assembly).For.Migrations())
             .Configure<FluentMigrator.Runner.Initialization.RunnerOptions>(options =>
             {
-                options.Tags = [TargetDBAttribute.GetTag("Default")];
+                var defaultTag = TargetDBAttribute.GetTag("Default");
+                options.Tags = targetVersion == DefaultDB_20261206_1500_WarehouseTenantCutover.Version
+                    ? [DefaultDB_20261206_1500_WarehouseTenantCutover.Tag]
+                    : [defaultTag];
             })
             .Configure<UserEntityOptions>(options => options.AssignFrom(userEntityOptions))
             .BuildServiceProvider();

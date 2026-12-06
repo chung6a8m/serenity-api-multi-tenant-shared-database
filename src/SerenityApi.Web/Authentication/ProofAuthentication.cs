@@ -92,6 +92,7 @@ internal static class ProofAuthentication
         services.AddScoped<TokenFamilyCleanup>();
         services.AddHostedService<TokenFamilyCleanupWorker>();
         services.AddSingleton<LoginSourceThrottle>();
+        services.AddHttpContextAccessor();
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)
             .Configure<TimeProvider>((options, clock) =>
             {
