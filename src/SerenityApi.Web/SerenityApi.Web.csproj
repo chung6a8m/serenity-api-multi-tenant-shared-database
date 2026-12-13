@@ -10,6 +10,8 @@
     <InternalsVisibleTo Include="SerenityApi.IntegrationTests" />
     <EmbeddedResource Include="../../docs/contracts/warehouse-proof.openapi.json" LogicalName="WarehouseProof.OpenApi" />
     <PackageReference Include="FluentMigrator.Runner.SqlServer" />
+    <!-- Pin the patched transitive dependency for CVE-2026-128145. -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
     <PackageReference Include="Microsoft.Data.SqlClient" />
     <PackageReference Include="Serenity.Extensions" />
     <PackageReference Include="Serenity.Net.Web" />

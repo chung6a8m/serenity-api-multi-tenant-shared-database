@@ -5,6 +5,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageVersion Include="FluentMigrator.Runner.SqlServer" Version="[8.0.1]" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="[10.0.16]" />
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="[7.1.2]" />
     <PackageVersion Include="Serenity.Extensions" Version="[10.12.0]" />
     <PackageVersion Include="Serenity.Net.Web" Version="[10.12.0]" />

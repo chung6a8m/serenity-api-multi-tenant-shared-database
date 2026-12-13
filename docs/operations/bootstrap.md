@@ -1,6 +1,6 @@
 ﻿# Chạy baseline SAPI-00A
 
-Cần .NET SDK **10.0.404** và một SQL Server dành cho dữ liệu synthetic. Xem [các phiên bản](../references/upstream-baseline.md#baseline-thực-thi-sapi-00a) và [hồ sơ kiểm chứng](../evidence/SAPI-00A/closeout.md).
+Cần .NET SDK **10.0.405** và một SQL Server dành cho dữ liệu synthetic. Xem [pin hiện hành](../../global.json) và [hồ sơ kiểm chứng SAPI-00A](../evidence/SAPI-00A/closeout.md).
 
 ## Restore và build
 
@@ -59,7 +59,7 @@ Script tạo và dọn một database synthetic riêng, mở Chrome để submit
 
 ## Chạy proof SAPI-00C
 
-Trên Windows, cần SQL Server mặc định trên `localhost` với xác thực Windows và quyền tạo database, `sqlcmd`, .NET SDK 10.0.404, Node.js 26.13.1, Chrome, chứng chỉ HTTPS dev được tin cậy và hai cổng loopback 4173, 4174 còn trống. Từ thư mục repository, chạy sau khi build host như ở trên.
+Trên Windows, cần SQL Server mặc định trên `localhost` với xác thực Windows và quyền tạo database, `sqlcmd`, .NET SDK 10.0.405, Node.js 26.13.1, Chrome, chứng chỉ HTTPS dev được tin cậy và hai cổng loopback 4173, 4174 còn trống. Từ thư mục repository, chạy sau khi build host như ở trên.
 
 ```powershell
 dotnet dev-certs https --check --trust

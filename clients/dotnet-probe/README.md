@@ -29,7 +29,7 @@ Access token chỉ ở bộ nhớ. Trên Windows, vault mặc định dùng DPAP
 
 ## Build và chạy thủ công
 
-Cần .NET SDK **10.0.404** và host Development HTTPS với database synthetic theo [hướng dẫn bootstrap](../../docs/operations/bootstrap.md). Migration đăng ký `sapi-dotnet-probe` với callback `http://127.0.0.1:4174/callback`.
+Cần .NET SDK **10.0.405** và host Development HTTPS với database synthetic theo [hướng dẫn bootstrap](../../docs/operations/bootstrap.md). Migration đăng ký `sapi-dotnet-probe` với callback `http://127.0.0.1:4174/callback`.
 
 Từ thư mục repository:
 
