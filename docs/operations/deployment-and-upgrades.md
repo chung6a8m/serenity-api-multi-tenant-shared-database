@@ -12,7 +12,7 @@ Tài liệu này mô tả baseline đã triển khai và các yêu cầu còn ph
 
 | Thành phần | Baseline đã triển khai | Nguồn cấu hình và bằng chứng |
 | --- | --- | --- |
-| Runtime/SDK | Target `net10.0`, SDK `10.0.404`, `rollForward=disable`; publish framework-dependent | [global.json](../../global.json), [publisher](../../scripts/Publish-SapiHost.ps1). Runtime của mỗi lượt được ghi trong evidence; máy đích cần ASP.NET Core Runtime 10 tương thích |
+| Runtime/SDK | Target `net10.0`, SDK `10.0.405`, `rollForward=disable`; publish framework-dependent | [global.json](../../global.json), [publisher](../../scripts/Publish-SapiHost.ps1). Máy đích cần ASP.NET Core Runtime 10 từ 10.0.16 để nhận bản vá runtime. [Ghi chú phát hành .NET 10.0.16](https://github.com/dotnet/core/blob/main/release-notes/10.0/10.0.16/10.0.16.md) |
 | Serenity | Packages `10.12.0`, dùng binaries upstream nguyên bản | [Package pins](../../Directory.Packages.props), [host lock](../../src/SerenityApi.Web/packages.lock.json), [inventory 04B](../evidence/SAPI-04B/inventory.md) |
 | Serene seed | Source tại `96f7432b8a8616bc545c010dcc47346d38a6c21b`, bảo trì trong ứng dụng | [Seed provenance](../../src/SerenityApi.Web/Upstream/README.md), [upstream baseline](../references/upstream-baseline.md). Package metadata và source seed được ghi riêng |
 | OpenIddict | `7.10.1`, official EF Core stores; source `101aeb482264eed64c1b4b34bf8be11a50ff826b` | [Pins/lock](../../Directory.Packages.props), [inventory 04B](../evidence/SAPI-04B/inventory.md). OpenIddict 8 preview chỉ là candidate rehearsal, không thay pin bàn giao |
